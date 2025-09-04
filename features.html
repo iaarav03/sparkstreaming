@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PySpark Streaming Features - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link active">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">PySpark Streaming Features</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-star"></i>
+                    PySpark Streaming Features
+                </h1>
+                <p class="page-description">
+                    Discover the powerful features that make PySpark Streaming perfect for real-time data processing, including fault-tolerance, exactly-once semantics, and ML integration.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <!-- Features Overview Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">PySpark Streaming Features Overview</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+                        
+                        <div style="background: #e3f2fd; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #2196f3;">
+                            <i class="fas fa-code" style="font-size: 2rem; color: #1976d2; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #1976d2; margin-bottom: 0.5rem;">High-level SQL-like API</h4>
+                        </div>
+
+                        <div style="background: #f3e5f5; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #9c27b0;">
+                            <i class="fas fa-sync-alt" style="font-size: 2rem; color: #7b1fa2; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #7b1fa2; margin-bottom: 0.5rem;">Continuous Processing</h4>
+                        </div>
+
+                        <div style="background: #e8f5e8; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #4caf50;">
+                            <i class="fas fa-shield-alt" style="font-size: 2rem; color: #388e3c; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #388e3c; margin-bottom: 0.5rem;">Fault Tolerance</h4>
+                        </div>
+
+                        <div style="background: #fff3e0; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #ff9800;">
+                            <i class="fas fa-bullseye" style="font-size: 2rem; color: #f57c00; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #f57c00; margin-bottom: 0.5rem;">Exactly-once Semantics</h4>
+                        </div>
+
+                        <div style="background: #fce4ec; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #e91e63;">
+                            <i class="fas fa-clock" style="font-size: 2rem; color: #c2185b; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #c2185b; margin-bottom: 0.5rem;">Event-time Processing</h4>
+                        </div>
+
+                        <div style="background: #e0f2f1; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #009688;">
+                            <i class="fas fa-window-maximize" style="font-size: 2rem; color: #00695c; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #00695c; margin-bottom: 0.5rem;">Window-based Operations</h4>
+                        </div>
+
+                        <div style="background: #f1f8e9; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #8bc34a;">
+                            <i class="fas fa-exchange-alt" style="font-size: 2rem; color: #689f38; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #689f38; margin-bottom: 0.5rem;">Data Sources & Sinks</h4>
+                        </div>
+
+                        <div style="background: #e8eaf6; padding: 1rem; border-radius: 12px; text-align: center; border-left: 4px solid #3f51b5;">
+                            <i class="fas fa-brain" style="font-size: 2rem; color: #303f9f; margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: #303f9f; margin-bottom: 0.5rem;">ML & Graph Analytics</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-code"></i> 1. High-level DStream and SQL-like APIs</h2>
+
+                <div class="highlight-box">
+                    <p>High-level DStream and SQL-like APIs to create simplified stream processing applications</p>
+                </div>
+
+                <h3><i class="fas fa-stream"></i> What are DStreams?</h3>
+                <ul>
+                    <li><strong>DStream</strong> = <strong>Discretized Stream</strong></li>
+                    <li>Think of it like chopping a continuous water flow into small buckets</li>
+                    <li>Each bucket contains data for a small time period (like 1 second)</li>
+                </ul>
+
+                <h3><i class="fas fa-layer-group"></i> What does "High-level API" mean?</h3>
+                <ul>
+                    <li><strong>High-level</strong> = Easy to use, beginner-friendly</li>
+                    <li><strong>Low-level</strong> = Complex, lots of technical details</li>
+                    <li>It's like driving an automatic car vs. manual car - automatic is easier!</li>
+                </ul>
+
+                <h3><i class="fas fa-database"></i> SQL-like APIs:</h3>
+                <div class="code-block">
+<pre># Instead of complex code, you can write simple SQL-like queries:
+df.select("name", "age").where("age > 25")
+
+# This looks just like: 
+# SELECT name, age FROM table WHERE age > 25</pre>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Why is this great for beginners?</strong></p>
+                    <ul>
+                        <li>If you know SQL, you already know how to use PySpark Streaming!</li>
+                        <li>No need to learn complex programming concepts</li>
+                        <li>Write queries the same way you would for a database</li>
+                    </ul>
+                </div>
+
+                <h2><i class="fas fa-shield-alt"></i> 2. Fault-Tolerant, Scalable, Reliable, and Available</h2>
+
+                <div class="highlight-box">
+                    <p>Highly fault-tolerant, scalable, reliable, and available architecture</p>
+                </div>
+
+                <p>Let me explain each word:</p>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <h4>Fault-Tolerant</h4>
+                        <ul>
+                            <li><strong>Fault</strong> = Something breaks (computer crashes, network fails)</li>
+                            <li><strong>Tolerant</strong> = Can handle it gracefully</li>
+                            <li>Like having a backup generator when power goes out</li>
+                            <li>If one computer fails, others take over automatically</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </div>
+                        <h4>Scalable</h4>
+                        <ul>
+                            <li>Can handle more data by adding more computers</li>
+                            <li>Like adding more lanes to a highway when traffic increases</li>
+                            <li>Start with 2 computers, scale to 100 computers if needed</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h4>Reliable</h4>
+                        <ul>
+                            <li>Works consistently without failing</li>
+                            <li>Like a Toyota car - starts every time you turn the key</li>
+                            <li>Your streaming application won't randomly stop working</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4>Available</h4>
+                        <ul>
+                            <li>System is always running and accessible</li>
+                            <li>Like having 24/7 customer service</li>
+                            <li>99.9% uptime - almost never goes down</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-clock"></i> 3. Event-time Processing</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>This is a VERY important concept!</strong></p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Supports event-time based processing naturally. Each real-time event becomes a row in structured streaming table and event-time (exact time when event is created) as a column. This enables easy way of implementing time bounded or window based operations</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What is Event-time?</h3>
+                <ul>
+                    <li><strong>Event-time</strong> = When something actually happened</li>
+                    <li><strong>Processing-time</strong> = When your system processed it</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Real-world example:</strong></p>
+                    <ul>
+                        <li>You send a WhatsApp message at 2:00 PM (<strong>Event-time</strong>)</li>
+                        <li>Your friend's phone receives it at 2:05 PM (<strong>Processing-time</strong>)</li>
+                        <li>The message timestamp shows 2:00 PM (event-time), not 2:05 PM</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-table"></i> In PySpark Streaming:</h3>
+                <div class="code-block">
+<pre>Each real-time event becomes a row in a table
+Event-time becomes a column in that table</pre>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Message</th>
+                                <th>Event_Time</th>
+                                <th>User</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>"Hello"</td>
+                                <td>2:00:01 PM</td>
+                                <td>John</td>
+                            </tr>
+                            <tr>
+                                <td>"Hi"</td>
+                                <td>2:00:03 PM</td>
+                                <td>Jane</td>
+                            </tr>
+                            <tr>
+                                <td>"Bye"</td>
+                                <td>2:00:05 PM</td>
+                                <td>Bob</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p><strong>Why is this powerful?</strong></p>
+                <ul>
+                    <li>You can analyze when things ACTUALLY happened</li>
+                    <li>Not when your system happened to process them</li>
+                    <li>Perfect for time-based analysis like "messages per minute"</li>
+                </ul>
+
+                <h2><i class="fas fa-bullseye"></i> 4. Exactly-once Semantics</h2>
+
+                <div class="highlight-box">
+                    <p>Structured Streaming facilitates exactly-once end-to-end delivery semantics. Data sources keep track of the stream processing and capable of failure recovery. Example: Kafka topic offsets are used to keep track of consumed messages.</p>
+                </div>
+
+                <h3><i class="fas fa-question"></i> What does "Exactly-once" mean?</h3>
+
+                <p><strong>The Problem:</strong><br>
+                In distributed systems, messages can get lost or duplicated</p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>At-most-once</strong></td>
+                                <td>Message processed 0 or 1 times</td>
+                                <td>Might lose data</td>
+                            </tr>
+                            <tr>
+                                <td><strong>At-least-once</strong></td>
+                                <td>Message processed 1 or more times</td>
+                                <td>Might duplicate data</td>
+                            </tr>
+                            <tr style="background-color: #e8f5e8;">
+                                <td><strong>Exactly-once</strong></td>
+                                <td>Message processed exactly 1 time</td>
+                                <td>Perfect! ✅</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Real-world analogy:</strong></p>
+                    <ul>
+                        <li><strong>At-most-once:</strong> Like unreliable mail - letter might not arrive</li>
+                        <li><strong>At-least-once:</strong> Like paranoid mail - might send duplicate letters</li>
+                        <li><strong>Exactly-once:</strong> Like perfect mail - every letter arrives exactly once</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-bookmark"></i> How PySpark achieves this - Kafka Offsets Example:</h3>
+                <ul>
+                    <li>Kafka keeps track of which messages you've read</li>
+                    <li>Like bookmarks in a book - you know exactly where you left off</li>
+                    <li>If system crashes, you resume from the exact same spot</li>
+                    <li>No messages are lost or processed twice</li>
+                </ul>
+
+                <div class="code-block">
+<pre>Message 1 ✓ (processed)
+Message 2 ✓ (processed) 
+Message 3 ← (crashed here, will resume from here)
+Message 4 (not processed yet)</pre>
+                </div>
+
+                <h2><i class="fas fa-save"></i> 5. Check-pointing and Write-ahead Logs</h2>
+
+                <div class="highlight-box">
+                    <p>Check-pointing and write-ahead logs are used to keep track of data being consumed and processed</p>
+                </div>
+
+                <h3><i class="fas fa-bookmark"></i> What is Check-pointing?</h3>
+                <ul>
+                    <li>Like saving your video game progress</li>
+                    <li>System periodically saves its current state</li>
+                    <li>If it crashes, it can restart from the last saved point</li>
+                </ul>
+
+                <h3><i class="fas fa-file-alt"></i> What are Write-ahead Logs?</h3>
+                <ul>
+                    <li>Before processing any data, write it to a log file first</li>
+                    <li>Like writing down what you're about to do before doing it</li>
+                    <li>If something goes wrong, you can check the log to see what happened</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Example:</strong></p>
+                    <ol>
+                        <li>Receive data: "Process payment for $100"</li>
+                        <li>Write to log: "About to process $100 payment"</li>
+                        <li>Process the payment</li>
+                        <li>Write to log: "Successfully processed $100 payment"</li>
+                    </ol>
+                    <p>If the system crashes at step 3, it can check the log and know exactly what to retry.</p>
+                </div>
+
+                <h2><i class="fas fa-window-maximize"></i> 6. Window-based Operations</h2>
+
+                <p>We covered this earlier, but let me give more detail:</p>
+
+                <h3><i class="fas fa-list"></i> Types of Windows:</h3>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-square"></i>
+                        </div>
+                        <h4>Tumbling Windows (Fixed)</h4>
+                        <ul>
+                            <li>Non-overlapping time periods</li>
+                            <li>Like TV show time slots: 8-9 PM, 9-10 PM, 10-11 PM</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h4>Sliding Windows</h4>
+                        <ul>
+                            <li>Overlapping time periods</li>
+                            <li>Like a moving average: last 5 minutes, updated every minute</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <h4>Session Windows</h4>
+                        <ul>
+                            <li>Based on activity periods</li>
+                            <li>Like tracking how long someone stays on a website</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-exchange-alt"></i> 7. Data Sources & Sinks</h2>
+
+                <p><strong>Sources (Where data comes from):</strong></p>
+                <ul>
+                    <li>Kafka, Flume, HDFS, Kinesis, Twitter, TCP sockets</li>
+                    <li>Like having multiple water taps feeding into your system</li>
+                </ul>
+
+                <p><strong>Sinks (Where results go):</strong></p>
+                <ul>
+                    <li>Files, databases, dashboards, other Kafka topics</li>
+                    <li>Like having multiple drains where processed water goes</li>
+                </ul>
+
+                <h2><i class="fas fa-brain"></i> 8. ML & Graph Analytics</h2>
+
+                <div class="highlight-box">
+                    <p>Integrates with AI, ML and Graph models to build real-time pipelines.</p>
+                </div>
+
+                <h3><i class="fas fa-robot"></i> Machine Learning Integration:</h3>
+                <ul>
+                    <li>Apply ML models to streaming data in real-time</li>
+                    <li>Example: Detect fraud as transactions happen</li>
+                    <li>Train models on historical data, apply to live streams</li>
+                </ul>
+
+                <h3><i class="fas fa-project-diagram"></i> Graph Analytics:</h3>
+                <ul>
+                    <li>Analyze relationships in real-time</li>
+                    <li>Example: Social network analysis, recommendation systems</li>
+                    <li>Find patterns in connected data as it streams in</li>
+                </ul>
+
+                <h2><i class="fas fa-puzzle-piece"></i> How All Features Work Together</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>Think of it like a smart restaurant:</strong></p>
+                    <ol>
+                        <li><strong>High-level APIs</strong> = Easy-to-use ordering system</li>
+                        <li><strong>Fault-tolerance</strong> = Backup chefs if one gets sick</li>
+                        <li><strong>Event-time processing</strong> = Orders timestamped when placed, not when cooked</li>
+                        <li><strong>Exactly-once</strong> = Every order prepared exactly once, no mistakes</li>
+                        <li><strong>Check-pointing</strong> = Kitchen keeps track of order progress</li>
+                        <li><strong>Window operations</strong> = "Rush hour" analysis (orders per hour)</li>
+                        <li><strong>Data sources</strong> = Multiple ways to place orders (phone, app, walk-in)</li>
+                        <li><strong>ML integration</strong> = Smart system predicts popular dishes</li>
+                    </ol>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box example">
+                    <p><strong>PySpark Streaming is like having a super-smart assistant that:</strong></p>
+                    <ul>
+                        <li>✅ <strong>Speaks your language</strong> (SQL-like syntax)</li>
+                        <li>✅ <strong>Never makes mistakes</strong> (exactly-once processing)</li>
+                        <li>✅ <strong>Never forgets anything</strong> (check-pointing)</li>
+                        <li>✅ <strong>Works even when things break</strong> (fault-tolerant)</li>
+                        <li>✅ <strong>Handles any amount of work</strong> (scalable)</li>
+                        <li>✅ <strong>Knows when things actually happened</strong> (event-time)</li>
+                        <li>✅ <strong>Can analyze patterns over time</strong> (window operations)</li>
+                        <li>✅ <strong>Connects to everything</strong> (multiple sources & sinks)</li>
+                        <li>✅ <strong>Is really smart</strong> (ML & Graph analytics)</li>
+                    </ul>
+                </div>
+
+                <p><strong>The best part?</strong> All these features work automatically in the background - you just focus on your business logic!</p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="micro-batch-processing.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Next: Micro-batch Processing
+                    </a>
+                    <a href="what-is-pyspark-streaming.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: What is PySpark Streaming?
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li>High-level APIs</li>
+                        <li>Fault Tolerance</li>
+                        <li>Exactly-once Semantics</li>
+                        <li>Event-time Processing</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Advanced Features</h4>
+                    <ul>
+                        <li>Window Operations</li>
+                        <li>Check-pointing</li>
+                        <li>ML Integration</li>
+                        <li>Graph Analytics</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

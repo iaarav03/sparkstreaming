@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Applications - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+                <li><a href="stream-applications.html" class="nav-link active">Stream Apps</a></li>
+                <li><a href="structured-streaming.html" class="nav-link">Structured Streaming</a></li>
+                <li><a href="kafka-integration.html" class="nav-link">Kafka Integration</a></li>
+                <li><a href="window-operations.html" class="nav-link">Window Operations</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">Stream Applications</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-code"></i>
+                    Stream Applications Creation
+                </h1>
+                <p class="page-description">
+                    Learn to create real PySpark Streaming applications with hands-on examples including Word Count from network sockets and sensor data processing from HDFS.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-rocket"></i> Stream Application Creation - Hands-On Learning</h2>
+
+                <div class="highlight-box">
+                    <p><strong>What are we going to learn?</strong><br>
+                    We're going to create real PySpark Streaming applications step by step, starting with the classic "Word Count" example. Think of this as your first real streaming program!</p>
+                </div>
+
+                <h2><i class="fas fa-file-code"></i> Example 1: Word Count from Network Socket</h2>
+
+                <p>Let me break down this example into very simple steps:</p>
+
+                <h3><i class="fas fa-bullseye"></i> What does this application do?</h3>
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong></p>
+                    <ul>
+                        <li>Imagine you have a friend sending you text messages continuously</li>
+                        <li>You want to count how many times each word appears</li>
+                        <li>Every 10 seconds, you want to see the word counts</li>
+                        <li>That's exactly what this application does!</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-cog"></i> Step 1: Create StreamingContext Object</h3>
+
+                <p><strong>What is StreamingContext?</strong></p>
+                <ul>
+                    <li>Think of it as the <strong>"control center"</strong> for your streaming application</li>
+                    <li>Like the <strong>main switch</strong> that controls everything</li>
+                    <li>It's your <strong>entry point</strong> to all DStream operations</li>
+                </ul>
+
+                <div class="code-block">
+<pre>from pyspark import SparkContext
+from pyspark.streaming import StreamingContext
+
+# Create a SparkContext
+sc = SparkContext(appName="DStreamExample")
+
+# Create a StreamingContext with a batch interval of 10 second
+ssc = StreamingContext(sparkContext=sc, batchDuration=10)</pre>
+                </div>
+
+                <p><strong>Let me explain each part:</strong></p>
+
+                <h4><i class="fas fa-cube"></i> SparkContext (sc):</h4>
+                <ul>
+                    <li>This is the <strong>foundation</strong> of any Spark application</li>
+                    <li>Like the <strong>engine</strong> of your car</li>
+                    <li><span class="inline-code">appName="DStreamExample"</span> gives your application a name</li>
+                </ul>
+
+                <h4><i class="fas fa-clock"></i> StreamingContext (ssc):</h4>
+                <ul>
+                    <li>Built on top of SparkContext</li>
+                    <li><span class="inline-code">batchDuration=10</span> means <strong>"process data every 10 seconds"</strong></li>
+                    <li>Like setting a timer to check for new data every 10 seconds</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p><strong>Batch Interval = 10 seconds:</strong></p>
+                    <div class="code-block">
+<pre>Time 0-10s: Batch 1 → Process all words received in these 10 seconds
+Time 10-20s: Batch 2 → Process all words received in these 10 seconds  
+Time 20-30s: Batch 3 → Process all words received in these 10 seconds</pre>
+                    </div>
+                </div>
+
+                <div class="highlight-box important">
+                    <p><strong>Key Point:</strong> Each batch becomes an RDD internally, so you can use all your familiar RDD operations!</p>
+                </div>
+
+                <h3><i class="fas fa-plug"></i> Step 2: Create DStream by Connecting to Network Socket</h3>
+
+                <p><strong>What is a Network Socket?</strong></p>
+                <ul>
+                    <li>Think of it as a <strong>telephone line</strong> for computers</li>
+                    <li>Data flows through this "line" continuously</li>
+                    <li>Your application "listens" to this line for new data</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Create a DStream by connecting to a socket source
+lines = ssc.socketTextStream("localhost", 9999)</pre>
+                </div>
+
+                <p><strong>Breaking it down:</strong></p>
+
+                <h4><i class="fas fa-home"></i> "localhost":</h4>
+                <ul>
+                    <li>Means the data is coming from the <strong>same computer</strong></li>
+                    <li>Like talking to someone in the same room</li>
+                </ul>
+
+                <h4><i class="fas fa-hashtag"></i> Port 9999:</h4>
+                <ul>
+                    <li>Think of it as a <strong>specific channel</strong> on your TV</li>
+                    <li>Your application tunes into channel 9999 to receive data</li>
+                </ul>
+
+                <h4><i class="fas fa-file-alt"></i> lines DStream:</h4>
+                <ul>
+                    <li>Each record in this DStream is <strong>one line of text</strong></li>
+                    <li>Like receiving one text message at a time</li>
+                </ul>
+
+                <h3><i class="fas fa-cogs"></i> Step 3: Apply Transformations and Actions</h3>
+
+                <p>This is where the <strong>magic happens</strong>! Let's break down the word count logic:</p>
+
+                <div class="code-block">
+<pre># Transformations and actions on the DStream
+word_counts = lines.flatMap(lambda line: line.split(" ")) \
+                   .map(lambda word: (word, 1)) \
+                   .reduceByKey(lambda a, b: a + b)
+
+# Print the word counts
+word_counts.pprint()
+
+# Start the streaming context
+ssc.start()
+
+# Wait for the streaming context to terminate
+ssc.awaitTermination()</pre>
+                </div>
+
+                <p><strong>Let me explain each operation with examples:</strong></p>
+
+                <h4><i class="fas fa-hammer"></i> Step 3a: flatMap() - Split lines into words</h4>
+                <div class="code-block">
+<pre>lines.flatMap(lambda line: line.split(" "))</pre>
+                </div>
+
+                <p><strong>What happens:</strong></p>
+                <div class="code-block">
+<pre>Input line: "Hello world this is PySpark"
+After split: ["Hello", "world", "this", "is", "PySpark"]</pre>
+                </div>
+
+                <p><strong>Why flatMap and not map?</strong></p>
+                <ul>
+                    <li><strong>map()</strong> would give you: <span class="inline-code">[["Hello", "world", "this", "is", "PySpark"]]</span> (list of lists)</li>
+                    <li><strong>flatMap()</strong> gives you: <span class="inline-code">["Hello", "world", "this", "is", "PySpark"]</span> (flat list)</li>
+                    <li>flatMap <strong>flattens</strong> the result!</li>
+                </ul>
+
+                <h4><i class="fas fa-tag"></i> Step 3b: map() - Create (word, 1) pairs</h4>
+                <div class="code-block">
+<pre>.map(lambda word: (word, 1))</pre>
+                </div>
+
+                <p><strong>What happens:</strong></p>
+                <div class="code-block">
+<pre>Input: ["Hello", "world", "this", "is", "PySpark"]
+Output: [("Hello", 1), ("world", 1), ("this", 1), ("is", 1), ("PySpark", 1)]</pre>
+                </div>
+
+                <p><strong>Why (word, 1)?</strong></p>
+                <ul>
+                    <li>We're saying "I found this word <strong>1 time</strong>"</li>
+                    <li>This prepares data for counting</li>
+                </ul>
+
+                <h4><i class="fas fa-calculator"></i> Step 3c: reduceByKey() - Count words</h4>
+                <div class="code-block">
+<pre>.reduceByKey(lambda a, b: a + b)</pre>
+                </div>
+
+                <p><strong>What happens:</strong></p>
+                <div class="code-block">
+<pre>If we receive: [("Hello", 1), ("world", 1), ("Hello", 1), ("PySpark", 1)]
+After reduceByKey: [("Hello", 2), ("world", 1), ("PySpark", 1)]</pre>
+                </div>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Groups all pairs with the <strong>same key</strong> (word)</li>
+                    <li><strong>Adds up</strong> all the values (counts)</li>
+                    <li><span class="inline-code">lambda a, b: a + b</span> means "add a and b"</li>
+                </ul>
+
+                <h4><i class="fas fa-tv"></i> Step 3d: pprint() - Display results</h4>
+                <div class="code-block">
+<pre>word_counts.pprint()</pre>
+                </div>
+                <ul>
+                    <li><strong>Prints the results</strong> to console every 10 seconds</li>
+                    <li>Like showing you the word counts on screen</li>
+                </ul>
+
+                <h4><i class="fas fa-play"></i> Step 3e: Start and Wait</h4>
+                <div class="code-block">
+<pre>ssc.start()                # Start the streaming application
+ssc.awaitTermination()     # Keep running until stopped</pre>
+                </div>
+                <ul>
+                    <li><span class="inline-code">start()</span> = Press the <strong>"GO"</strong> button</li>
+                    <li><span class="inline-code">awaitTermination()</span> = <strong>Keep running</strong> until you stop it manually (Ctrl+C)</li>
+                </ul>
+
+                <h3><i class="fas fa-sync-alt"></i> Complete Flow Example</h3>
+
+                <p>Let me show you what happens step by step:</p>
+
+                <div class="highlight-box example">
+                    <p><strong>Time 0-10 seconds:</strong> Receive these lines:</p>
+                    <div class="code-block">
+<pre>"Hello world"
+"Hello PySpark"  
+"world of data"</pre>
+                    </div>
+
+                    <p><strong>After flatMap:</strong></p>
+                    <div class="code-block">
+<pre>["Hello", "world", "Hello", "PySpark", "world", "of", "data"]</pre>
+                    </div>
+
+                    <p><strong>After map:</strong></p>
+                    <div class="code-block">
+<pre>[("Hello",1), ("world",1), ("Hello",1), ("PySpark",1), ("world",1), ("of",1), ("data",1)]</pre>
+                    </div>
+
+                    <p><strong>After reduceByKey:</strong></p>
+                    <div class="code-block">
+<pre>[("Hello", 2), ("world", 2), ("PySpark", 1), ("of", 1), ("data", 1)]</pre>
+                    </div>
+
+                    <p><strong>Output printed:</strong></p>
+                    <div class="code-block">
+<pre>-------------------------------------------
+Time: 2024-01-01 10:00:10
+-------------------------------------------
+('Hello', 2)
+('world', 2) 
+('PySpark', 1)
+('of', 1)
+('data', 1)</pre>
+                    </div>
+                </div>
+
+                <div class="highlight-box important">
+                    <p><strong>Important:</strong> This is called <strong>"Stateless streaming"</strong> because each batch is processed independently!</p>
+                </div>
+
+                <h2><i class="fas fa-folder"></i> Example 2: Sensor Data from HDFS</h2>
+
+                <p>Now let's learn about reading streaming data from files!</p>
+
+                <h3><i class="fas fa-bullseye"></i> What does this application do?</h3>
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong></p>
+                    <ul>
+                        <li>Imagine you have a folder where sensor data files are dropped continuously</li>
+                        <li>New files appear every few minutes</li>
+                        <li>You want to process each new file as soon as it arrives</li>
+                        <li>Like monitoring a mailbox for new letters!</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-cog"></i> Step 1: Create StreamingContext (Same as before)</h3>
+
+                <div class="code-block">
+<pre>from pyspark import SparkContext
+from pyspark.streaming import StreamingContext
+
+# Create a SparkContext
+sc = SparkContext(appName="DStreamExample")
+
+# Create a StreamingContext with a batch interval of 10 second
+ssc = StreamingContext(sparkContext=sc, batchDuration=10)</pre>
+                </div>
+
+                <p><strong>Same concept as before</strong> - this is your control center!</p>
+
+                <h3><i class="fas fa-folder-open"></i> Step 2: Create DStream from HDFS Directory</h3>
+
+                <div class="code-block">
+<pre># Define the HDFS directory path
+hdfs_directory = "hdfs path"
+
+# Create a DStream that monitors the HDFS directory for new files
+SensorDataStream = ssc.textFileStream(hdfs_directory)</pre>
+                </div>
+
+                <p><strong>What is HDFS?</strong></p>
+                <ul>
+                    <li><strong>HDFS</strong> = Hadoop Distributed File System</li>
+                    <li>Think of it as a <strong>super-large shared folder</strong> across multiple computers</li>
+                    <li>Like Google Drive, but for big data!</li>
+                </ul>
+
+                <p><strong>What does textFileStream() do?</strong></p>
+                <ul>
+                    <li><strong>Monitors</strong> the specified directory</li>
+                    <li><strong>Automatically processes</strong> any new files that appear</li>
+                    <li>Each line in the files becomes a record in the DStream</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p><strong>How it works:</strong></p>
+                    <div class="code-block">
+<pre>Every 10 seconds, Spark checks:
+"Are there any NEW files in this directory?"
+If yes → Process them
+If no → Wait for next check</pre>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-cogs"></i> Step 3: Perform Operations on DStream</h3>
+
+                <p>Let's say our sensor data looks like this:</p>
+                <div class="code-block">
+<pre>timestamp,sensor_id,temperature,humidity,pressure,vibration_signal
+2024-01-01 10:00:01,S001,25.5,60.2,1013.2,1
+2024-01-01 10:00:02,S002,26.1,58.7,1012.8,0
+2024-01-01 10:00:03,S001,25.8,59.9,1013.1,1</pre>
+                </div>
+
+                <h4><i class="fas fa-filter"></i> Filter Operation:</h4>
+                <div class="code-block">
+<pre># Apply Filter operation based on VibrationSignal field
+FilteredDStream = SensorDataStream.filter(lambda record: record.split(",")[5] == "1")
+FilteredDStream.pprint()</pre>
+                </div>
+
+                <p><strong>What this does:</strong></p>
+                <ul>
+                    <li><span class="inline-code">record.split(",")</span> splits each line by commas</li>
+                    <li><span class="inline-code">[5]</span> gets the 6th column (vibration_signal) - remember, indexing starts at 0!</li>
+                    <li><span class="inline-code">== "1"</span> keeps only records where vibration_signal is 1</li>
+                    <li><strong>Result:</strong> Only sensor readings with vibration alerts</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Example:</strong></p>
+                    <div class="code-block">
+<pre>Input: "2024-01-01 10:00:01,S001,25.5,60.2,1013.2,1"
+Split: ["2024-01-01 10:00:01", "S001", "25.5", "60.2", "1013.2", "1"]
+Index:        [0]                 [1]     [2]     [3]     [4]      [5]
+Check: [5] == "1" → True → Keep this record</pre>
+                    </div>
+                </div>
+
+                <h4><i class="fas fa-map"></i> Map Operation:</h4>
+                <div class="code-block">
+<pre># Apply map operation and select required columns  
+mapDStream = SensorDataStream.map(lambda record: (record.split(",")[2], int(record.split(",")[5])))
+mapDStream.pprint()</pre>
+                </div>
+
+                <p><strong>What this does:</strong></p>
+                <ul>
+                    <li>Extracts <strong>temperature</strong> (column 2) and <strong>vibration_signal</strong> (column 5)</li>
+                    <li>Creates <strong>tuples</strong> of (temperature, vibration_signal)</li>
+                    <li><span class="inline-code">int()</span> converts vibration_signal from string to number</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Example:</strong></p>
+                    <div class="code-block">
+<pre>Input: "2024-01-01 10:00:01,S001,25.5,60.2,1013.2,1"
+Output: ("25.5", 1)</pre>
+                    </div>
+                </div>
+
+                <h4><i class="fas fa-play"></i> Start the Application:</h4>
+                <div class="code-block">
+<pre># Start the streaming context
+ssc.start()
+
+# Wait for the streaming context to terminate
+ssc.awaitTermination()</pre>
+                </div>
+
+                <h2><i class="fas fa-rocket"></i> Deployment - Running Your Application</h2>
+
+                <h3><i class="fas fa-save"></i> Step 1: Save Your Code</h3>
+                <p>Save your complete code as a <span class="inline-code">.py</span> file (e.g., <span class="inline-code">HDFSDStreams.py</span>)</p>
+
+                <h3><i class="fas fa-terminal"></i> Step 2: Launch with spark-submit</h3>
+                <div class="code-block">
+<pre>spark-submit --master local[2] HDFSDStreams.py</pre>
+                </div>
+
+                <p><strong>What does this mean?</strong></p>
+                <ul>
+                    <li><span class="inline-code">spark-submit</span> = Command to run Spark applications</li>
+                    <li><span class="inline-code">--master local[2]</span> = Run locally using 2 CPU cores</li>
+                    <li><span class="inline-code">HDFSDStreams.py</span> = Your Python file</li>
+                </ul>
+
+                <h3><i class="fas fa-folder-plus"></i> Step 3: Create HDFS Directory</h3>
+                <div class="code-block">
+<pre>hadoop fs -mkdir &lt;New directory complete path&gt;</pre>
+                </div>
+                <p><strong>This creates the folder</strong> that your application will monitor</p>
+
+                <h3><i class="fas fa-file-upload"></i> Step 4: Add Files to Trigger Processing</h3>
+                <div class="code-block">
+<pre>hadoop fs -put sensordata.csv &lt;source directory&gt;</pre>
+                </div>
+
+                <p><strong>What happens:</strong></p>
+                <ol>
+                    <li>You put a new file in the directory</li>
+                    <li>Your streaming application <strong>detects</strong> the new file</li>
+                    <li><strong>Processes</strong> the file automatically</li>
+                    <li><strong>Shows results</strong> on the console</li>
+                </ol>
+
+                <h2><i class="fas fa-tools"></i> Core DStream Operations</h2>
+
+                <p>Let me explain each operation with simple examples:</p>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-map"></i>
+                        </div>
+                        <h4>map(function)</h4>
+                        <p><strong>What it does:</strong> Transforms each element</p>
+                        <div class="code-block">
+<pre># Transform temperature from Celsius to Fahrenheit
+fahrenheit_stream = sensor_stream.map(lambda temp: temp * 9/5 + 32)</pre>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-hammer"></i>
+                        </div>
+                        <h4>flatMap(function)</h4>
+                        <p><strong>What it does:</strong> Like map, but flattens the result</p>
+                        <div class="code-block">
+<pre># Split each line into words
+words = lines.flatMap(lambda line: line.split(" "))</pre>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <h4>filter(function)</h4>
+                        <p><strong>What it does:</strong> Keeps only elements that match condition</p>
+                        <div class="code-block">
+<pre># Keep only high temperature readings
+hot_temp = sensor_stream.filter(lambda temp: temp > 30)</pre>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <h4>repartition(numPartitions)</h4>
+                        <p><strong>What it does:</strong> Changes how data is distributed across computers</p>
+                        <div class="code-block">
+<pre># Distribute data across 4 partitions for better parallelism
+repartitioned = stream.repartition(4)</pre>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h4>union(otherDStream)</h4>
+                        <p><strong>What it does:</strong> Combines two streams</p>
+                        <div class="code-block">
+<pre># Combine indoor and outdoor sensor data
+all_sensors = indoor_stream.union(outdoor_stream)</pre>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <h4>reduceByKey(function)</h4>
+                        <p><strong>What it does:</strong> Groups by key and aggregates values</p>
+                        <div class="code-block">
+<pre># Count events by sensor ID
+sensor_counts = events.map(lambda x: (x.sensor_id, 1)).reduceByKey(lambda a, b: a + b)</pre>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <h4>join(otherDStream)</h4>
+                        <p><strong>What it does:</strong> Joins two streams by key</p>
+                        <div class="code-block">
+<pre># Join sensor data with sensor metadata
+enriched_data = sensor_stream.join(metadata_stream)</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>Creating a streaming application is like:</strong></p>
+                    <ol>
+                        <li><strong>📡 Set up your radio</strong> (StreamingContext)</li>
+                        <li><strong>🔧 Tune to a station</strong> (Connect to data source)</li>
+                        <li><strong>🎵 Process the music</strong> (Apply transformations)</li>
+                        <li><strong>📢 Play it out loud</strong> (Actions like pprint)</li>
+                        <li><strong>▶️ Press play</strong> (start() and awaitTermination())</li>
+                    </ol>
+                </div>
+
+                <div class="highlight-box">
+                    <p><strong>Key concepts:</strong></p>
+                    <ul>
+                        <li><strong>DStreams</strong> = Series of RDDs over time</li>
+                        <li><strong>Batch interval</strong> = How often to process data</li>
+                        <li><strong>Stateless</strong> = Each batch processed independently</li>
+                        <li><strong>Transformations</strong> = Change the data (map, filter, etc.)</li>
+                        <li><strong>Actions</strong> = Trigger processing (pprint, saveAsTextFiles, etc.)</li>
+                    </ul>
+                </div>
+
+                <p><strong>The beauty is:</strong> You can use all your <strong>familiar RDD operations</strong> on streaming data!</p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="structured-streaming.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Next: Structured Streaming APIs
+                    </a>
+                    <a href="sources-and-sinks.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Sources and Sinks
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Stream Applications</h4>
+                    <ul>
+                        <li>Word Count Example</li>
+                        <li>HDFS File Processing</li>
+                        <li>DStream Operations</li>
+                        <li>Deployment Steps</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Key Operations</h4>
+                    <ul>
+                        <li>map, flatMap, filter</li>
+                        <li>reduceByKey, join</li>
+                        <li>repartition, union</li>
+                        <li>Stateless Processing</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

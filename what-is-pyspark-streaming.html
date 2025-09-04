@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What is PySpark Streaming? - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link active">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">What is PySpark Streaming?</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-cogs"></i>
+                    What is PySpark Streaming?
+                </h1>
+                <p class="page-description">
+                    Learn about PySpark Streaming's architecture, how it works as a distributed framework, and understand the high-level data flow from sources to sinks.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-info-circle"></i> Simple Definition First</h2>
+                
+                <div class="highlight-box">
+                    <p>PySpark Streaming is like a <strong>smart data pipeline</strong> that continuously processes data as it flows through - imagine it as a conveyor belt in a factory that processes items as they move along!</p>
+                </div>
+
+                <h2><i class="fas fa-building"></i> What is PySpark Streaming?</h2>
+
+                <h3><i class="fas fa-code-branch"></i> 1. Open Source, Distributed Framework</h3>
+
+                <div class="highlight-box">
+                    <p>Open source, distributed framework that provides an efficient way to deal with real-time data processing</p>
+                </div>
+
+                <p><strong>What does this mean in simple terms?</strong></p>
+
+                <h4><i class="fas fa-unlock"></i> Open Source:</h4>
+                <ul>
+                    <li>It's <strong>FREE</strong> to use!</li>
+                    <li>Anyone can use it, modify it, and improve it</li>
+                    <li>Like Wikipedia - everyone contributes and everyone benefits</li>
+                </ul>
+
+                <h4><i class="fas fa-network-wired"></i> Distributed:</h4>
+                <ul>
+                    <li>Works across <strong>multiple computers</strong> at the same time</li>
+                    <li>Think of it like a team of workers instead of just one person</li>
+                    <li>If one computer fails, others continue working</li>
+                </ul>
+
+                <h4><i class="fas fa-toolbox"></i> Framework:</h4>
+                <ul>
+                    <li>It's like a <strong>toolkit</strong> with pre-built components</li>
+                    <li>You don't have to build everything from scratch</li>
+                    <li>Like having LEGO blocks - you just assemble them!</li>
+                </ul>
+
+                <h3><i class="fas fa-university"></i> 2. Developed at UC Berkeley</h3>
+
+                <div class="highlight-box">
+                    <p>PySpark Streaming was developed at UC Berkeley for large scale stream processing and is now one of the top level project in Apache ecosystem.</p>
+                </div>
+
+                <p><strong>Why is this important?</strong></p>
+                <ul>
+                    <li>UC Berkeley is a top university known for cutting-edge technology</li>
+                    <li>Same place where original Apache Spark was created</li>
+                    <li>Now it's a <strong>top-level Apache project</strong> - meaning it's officially supported and widely used</li>
+                    <li>Think of it like a product that started in a garage and became a global brand!</li>
+                </ul>
+
+                <h3><i class="fas fa-puzzle-piece"></i> 3. Extension of Core Spark API</h3>
+
+                <div class="highlight-box">
+                    <p>Extension of the core Spark API that enables scalable, high-throughput, fault-tolerant stream processing of live data streams.</p>
+                </div>
+
+                <p><strong>What does this mean?</strong></p>
+
+                <h4><i class="fas fa-cube"></i> Core Spark API:</h4>
+                <ul>
+                    <li>The basic Spark functions you might already know</li>
+                    <li>Like <span class="inline-code">map()</span>, <span class="inline-code">filter()</span>, <span class="inline-code">reduce()</span> etc.</li>
+                </ul>
+
+                <h4><i class="fas fa-plus"></i> Extension means:</h4>
+                <ul>
+                    <li>PySpark Streaming <strong>builds on top</strong> of these basic functions</li>
+                    <li>You can use all your existing Spark knowledge!</li>
+                    <li>It's like upgrading from a bicycle to a motorcycle - same basic principles, but more powerful</li>
+                </ul>
+
+                <p><strong>Key Features it adds:</strong></p>
+                <ul>
+                    <li><strong>Scalable:</strong> Can handle massive amounts of data</li>
+                    <li><strong>High-throughput:</strong> Processes lots of data very quickly</li>
+                    <li><strong>Fault-tolerant:</strong> If something breaks, it automatically recovers</li>
+                </ul>
+
+                <h3><i class="fas fa-table"></i> 4. Structured Data Streaming</h3>
+
+                <div class="highlight-box important">
+                    <p><strong>This is a VERY important concept!</strong></p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Support for structured data streaming where data streams can be treated as unbounded tables and queries getting executed incrementally</p>
+                </div>
+
+                <p><strong>Traditional way of thinking:</strong></p>
+                <ul>
+                    <li>Data comes in chunks or batches</li>
+                    <li>Like receiving mail once a day</li>
+                </ul>
+
+                <p><strong>Structured Streaming way:</strong></p>
+                <ul>
+                    <li><strong>Data streams = Unbounded Tables</strong></li>
+                    <li>Think of it as a table that keeps growing forever!</li>
+                </ul>
+
+                <h4><i class="fas fa-infinity"></i> What does "Unbounded Table" mean?</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Bounded table</strong></td>
+                                <td>Has a fixed number of rows</td>
+                                <td>Excel spreadsheet with 1000 rows</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Unbounded table</strong></td>
+                                <td>Keeps getting new rows forever</td>
+                                <td>Live Twitter feed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4><i class="fas fa-plus-circle"></i> Incremental Queries:</h4>
+                <ul>
+                    <li>Instead of reprocessing ALL data every time</li>
+                    <li>Only processes the NEW data that arrived</li>
+                    <li>Like reading only new emails instead of all emails every time!</li>
+                </ul>
+
+                <h2><i class="fas fa-eye"></i> PySpark Streaming - High Level View</h2>
+
+                <div class="highlight-box">
+                    <p>PySpark Streaming application consumes live data from different data sources and perform analysis on it and then write to output sinks.</p>
+                </div>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">PySpark Streaming Architecture</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem; margin: 2rem 0;">
+                        
+                        <!-- Data Sources -->
+                        <div style="flex: 1; min-width: 200px; background: #e3f2fd; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #2196f3;">
+                            <h4 style="color: #1976d2; margin-bottom: 1rem; text-align: center;">
+                                <i class="fas fa-database"></i> Data Sources
+                            </h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="background: #bbdefb; padding: 0.5rem; border-radius: 6px; text-align: center;">Kafka</div>
+                                <div style="background: #bbdefb; padding: 0.5rem; border-radius: 6px; text-align: center;">Flume</div>
+                                <div style="background: #bbdefb; padding: 0.5rem; border-radius: 6px; text-align: center;">HDFS</div>
+                                <div style="background: #bbdefb; padding: 0.5rem; border-radius: 6px; text-align: center;">Kinesis</div>
+                                <div style="background: #bbdefb; padding: 0.5rem; border-radius: 6px; text-align: center;">Twitter</div>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Spark Streaming -->
+                        <div style="flex: 1; min-width: 200px; background: #f3e5f5; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #9c27b0;">
+                            <h4 style="color: #7b1fa2; margin-bottom: 1rem; text-align: center;">
+                                <i class="fas fa-cogs"></i> Spark Streaming
+                            </h4>
+                            <div style="background: #ce93d8; padding: 1rem; border-radius: 6px; text-align: center;">
+                                Processing Engine
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Output Destinations -->
+                        <div style="flex: 1; min-width: 200px; background: #e8f5e8; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #4caf50;">
+                            <h4 style="color: #388e3c; margin-bottom: 1rem; text-align: center;">
+                                <i class="fas fa-upload"></i> Output Destinations
+                            </h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; text-align: center;">File Systems</div>
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; text-align: center;">Databases</div>
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; text-align: center;">Dashboards</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-arrow-left"></i> Left Side - Data Sources (Input)</h3>
+
+                <h4><i class="fas fa-rocket"></i> Kafka:</h4>
+                <ul>
+                    <li>Think of it as a super-fast messaging system</li>
+                    <li>Like WhatsApp for computers - messages flow continuously</li>
+                </ul>
+
+                <h4><i class="fas fa-water"></i> Flume:</h4>
+                <ul>
+                    <li>Collects log files from web servers</li>
+                    <li>Like a vacuum cleaner that sucks up log data</li>
+                </ul>
+
+                <h4><i class="fas fa-hdd"></i> HDFS:</h4>
+                <ul>
+                    <li>Hadoop file system - stores big files</li>
+                    <li>Like a massive digital warehouse</li>
+                </ul>
+
+                <h4><i class="fas fa-cloud"></i> Kinesis:</h4>
+                <ul>
+                    <li>Amazon's streaming service</li>
+                    <li>Like a highway for data</li>
+                </ul>
+
+                <h4><i class="fab fa-twitter"></i> Twitter:</h4>
+                <ul>
+                    <li>Real-time social media data</li>
+                    <li>Live tweets, mentions, hashtags flowing in</li>
+                </ul>
+
+                <h3><i class="fas fa-cogs"></i> Middle - Spark Streaming (Processing Engine)</h3>
+
+                <div class="highlight-box">
+                    <p><strong>This is the BRAIN of the operation:</strong></p>
+                    <ul>
+                        <li>Takes data from ALL sources</li>
+                        <li>Processes it in real-time</li>
+                        <li>Applies your business logic</li>
+                        <li>Transforms raw data into meaningful insights</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-arrow-right"></i> Right Side - Output Destinations (Results)</h3>
+
+                <h4><i class="fas fa-folder"></i> File Systems:</h4>
+                <ul>
+                    <li>Save processed results to files</li>
+                    <li>Like saving your work to a hard drive</li>
+                </ul>
+
+                <h4><i class="fas fa-database"></i> Databases:</h4>
+                <ul>
+                    <li>Store structured results</li>
+                    <li>Like saving customer information in a database</li>
+                </ul>
+
+                <h4><i class="fas fa-chart-bar"></i> Dashboards:</h4>
+                <ul>
+                    <li>Live visual displays</li>
+                    <li>Like a car dashboard showing speed, fuel, etc.</li>
+                </ul>
+
+                <h2><i class="fas fa-sync-alt"></i> How It All Works Together - Simple Flow</h2>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <h4>Step 1: Data Arrives</h4>
+                        <p>Data continuously flows in from sources (left side)<br>
+                        Like water flowing from multiple taps</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <h4>Step 2: Spark Streaming Processes</h4>
+                        <p>Takes this flowing data<br>
+                        Applies your analysis rules<br>
+                        Transforms it into useful information</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <h4>Step 3: Results Go Out</h4>
+                        <p>Sends processed results to destinations (right side)<br>
+                        Like distributing finished products from a factory</p>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-star"></i> Real-World Example to Make It Clear</h2>
+
+                <div class="highlight-box example">
+                    <h4><i class="fas fa-shopping-cart"></i> Scenario: E-commerce Website Monitoring</h4>
+                    
+                    <h5><i class="fas fa-download"></i> Data Sources (Left):</h5>
+                    <ul>
+                        <li><strong>Kafka:</strong> Customer clicks and purchases</li>
+                        <li><strong>Twitter:</strong> Customer complaints and reviews</li>
+                        <li><strong>HDFS:</strong> Historical sales data</li>
+                    </ul>
+
+                    <h5><i class="fas fa-brain"></i> Spark Streaming (Middle):</h5>
+                    <ul>
+                        <li>Combines all this data</li>
+                        <li>Calculates real-time metrics like:
+                            <ul>
+                                <li>Sales per minute</li>
+                                <li>Customer satisfaction</li>
+                                <li>Popular products</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h5><i class="fas fa-upload"></i> Output Destinations (Right):</h5>
+                    <ul>
+                        <li><strong>Dashboard:</strong> Live sales dashboard for managers</li>
+                        <li><strong>Database:</strong> Store customer behavior data</li>
+                        <li><strong>File System:</strong> Daily reports for analysis</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Spark Streaming applications can consume live streams from various data sources like Kafka, Flume, HDFS, Kinesis, Twitter etc. and perform live analytics. Processed results can be sent to different output sinks like HDFS, databases or to any live dashboard.</p>
+                </div>
+
+                <h2><i class="fas fa-lightbulb"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>PySpark Streaming is like:</strong></p>
+                    <ul>
+                        <li>A <strong>smart factory conveyor belt</strong> that never stops</li>
+                        <li>Takes raw materials (data) from multiple suppliers (sources)</li>
+                        <li>Processes them using smart machines (Spark engine)</li>
+                        <li>Delivers finished products (insights) to different customers (destinations)</li>
+                        <li>Works 24/7 without breaking down</li>
+                        <li>Can handle any amount of materials you throw at it</li>
+                    </ul>
+                </div>
+
+                <p><strong>The magic is that it treats flowing data like a never-ending spreadsheet that you can query and analyze in real-time!</strong></p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="features.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Next: PySpark Streaming Features
+                    </a>
+                    <a href="why-pyspark-streaming.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Why PySpark Streaming?
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Architecture</h4>
+                    <ul>
+                        <li>Open Source Framework</li>
+                        <li>Distributed Processing</li>
+                        <li>Structured Streaming</li>
+                        <li>Unbounded Tables</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Data Flow</h4>
+                    <ul>
+                        <li>Multiple Sources</li>
+                        <li>Real-time Processing</li>
+                        <li>Various Sinks</li>
+                        <li>Continuous Analytics</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

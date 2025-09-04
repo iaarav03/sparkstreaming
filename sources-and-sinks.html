@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Sources and Sinks - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link active">Sources & Sinks</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">Data Sources and Sinks</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-exchange-alt"></i>
+                    Data Sources and Sinks
+                </h1>
+                <p class="page-description">
+                    Explore the wide variety of data sources and output sinks supported by PySpark Streaming, from Kafka and files to databases and dashboards.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <div class="highlight-box">
+                    <p>As a high-performance data processing framework, PySpark streaming provides support for wide variety of data sources and sinks.</p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Data source refers to the component from where data can be consumed. Output sink refers to the component to which processed data gets written.</p>
+                </div>
+
+                <h2><i class="fas fa-lightbulb"></i> Understanding Sources and Sinks</h2>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong></p>
+                    <ul>
+                        <li><strong>Data Source</strong> = <strong>Water taps</strong> (where water comes from)</li>
+                        <li><strong>PySpark Streaming</strong> = <strong>Water treatment plant</strong> (processes the water)</li>
+                        <li><strong>Data Sinks</strong> = <strong>Output pipes</strong> (where clean water goes)</li>
+                    </ul>
+                </div>
+
+                <p><strong>In technical terms:</strong></p>
+                <ul>
+                    <li><strong>Source</strong> = Where your streaming application <strong>reads</strong> data from</li>
+                    <li><strong>Sink</strong> = Where your streaming application <strong>writes</strong> processed results to</li>
+                </ul>
+
+                <!-- Main Sources and Sinks Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">PySpark Streaming Sources and Sinks</div>
+                    <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 2rem; margin: 2rem 0; flex-wrap: wrap;">
+                        
+                        <!-- Data Sources -->
+                        <div style="flex: 1; min-width: 300px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); padding: 2rem; border-radius: 16px; border-left: 6px solid #2196f3;">
+                            <h3 style="color: #1976d2; margin-bottom: 1.5rem; text-align: center;">
+                                <i class="fas fa-download"></i> Data Sources
+                            </h3>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-rocket" style="color: #ff5722;"></i>
+                                    <strong>Kafka</strong>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-water" style="color: #2196f3;"></i>
+                                    <strong>Flume</strong>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-hdd" style="color: #ff9800;"></i>
+                                    <strong>HDFS</strong>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-cloud" style="color: #9c27b0;"></i>
+                                    <strong>Kinesis</strong>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fab fa-twitter" style="color: #1da1f2;"></i>
+                                    <strong>Twitter</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Spark Streaming -->
+                        <div style="flex: 0.8; min-width: 200px; background: linear-gradient(135deg, #f3e5f5 0%, #ce93d8 100%); padding: 2rem; border-radius: 16px; border: 4px solid #9c27b0; display: flex; align-items: center; justify-content: center;">
+                            <div style="text-align: center;">
+                                <i class="fas fa-cogs" style="font-size: 3rem; color: #7b1fa2; margin-bottom: 1rem;"></i>
+                                <h3 style="color: #7b1fa2; margin: 0;">Spark Streaming</h3>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Output Destinations -->
+                        <div style="flex: 1; min-width: 300px; background: linear-gradient(135deg, #fff8e1 0%, #ffcc02 100%); padding: 2rem; border-radius: 16px; border-left: 6px solid #ff9800;">
+                            <h3 style="color: #f57c00; margin-bottom: 1.5rem; text-align: center;">
+                                <i class="fas fa-upload"></i> Output Destinations
+                            </h3>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-folder" style="color: #4caf50;"></i>
+                                    <strong>File Systems</strong>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-database" style="color: #2196f3;"></i>
+                                    <strong>Databases</strong>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-chart-bar" style="color: #e91e63;"></i>
+                                    <strong>Dashboards</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-download"></i> DATA SOURCES (Input)</h2>
+
+                <p>Let me explain each source in detail:</p>
+
+                <h3><i class="fas fa-folder"></i> 1. File Source</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Reads data from files stored in a directory</li>
+                    <li>Monitors a folder and processes new files as they appear</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Data gets consumed from files stored in a specified directory (Example: HDFS directory). It supports various formats like CSV, JSON, Parquet, Avro, ORC, etc.</p>
+                </div>
+
+                <p><strong>Supported Formats:</strong></p>
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-file-csv"></i>
+                        </div>
+                        <h4>CSV</h4>
+                        <p>Comma-separated values (like Excel files)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-file-code"></i>
+                        </div>
+                        <h4>JSON</h4>
+                        <p>JavaScript Object Notation (web-friendly format)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-file-archive"></i>
+                        </div>
+                        <h4>Parquet</h4>
+                        <p>Columnar storage format (very efficient)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <h4>Avro</h4>
+                        <p>Schema-based format (good for evolution)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-file"></i>
+                        </div>
+                        <h4>ORC</h4>
+                        <p>Optimized Row Columnar (fast analytics)</p>
+                    </div>
+                </div>
+
+                <div class="code-block">
+<pre># Monitor a folder for new CSV files
+df = spark.readStream.format("csv").option("path", "/data/incoming/").load()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Log files being written by applications</li>
+                    <li>Data exports from other systems</li>
+                    <li>Batch files arriving from partners</li>
+                </ul>
+
+                <h3><i class="fas fa-rocket"></i> 2. Kafka Source</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Reads messages from Apache Kafka topics</li>
+                    <li>Kafka is like a super-fast messaging system</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>PySpark streaming application can stream the messages from Kafka topics and process.</p>
+                </div>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Applications publish messages to Kafka topics</li>
+                    <li>PySpark Streaming subscribes to these topics</li>
+                    <li>Gets messages in real-time as they arrive</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Read from Kafka topic "user-events"
+df = spark.readStream.format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092") \
+    .option("subscribe", "user-events") \
+    .load()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Website clickstream data</li>
+                    <li>IoT sensor readings</li>
+                    <li>Financial transactions</li>
+                    <li>Social media feeds</li>
+                </ul>
+
+                <h3><i class="fas fa-water"></i> 3. Flume Source</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Framework for collecting and moving large amounts of log data</li>
+                    <li>Especially good for web server logs</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Framework for collecting and moving large amount of log data that can be processed by PySpark streaming applications</p>
+                </div>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Flume agents collect logs from web servers</li>
+                    <li>Aggregate and forward them to PySpark Streaming</li>
+                    <li>Handles high-volume log data efficiently</li>
+                </ul>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Web server access logs</li>
+                    <li>Application error logs</li>
+                    <li>System monitoring data</li>
+                </ul>
+
+                <h3><i class="fas fa-plug"></i> 4. Socket Source (for testing)</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Reads data from TCP network sockets</li>
+                    <li>Mainly used for development and testing</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Consumes data from TCP sockets. Data received continuously from a specified host and port.</p>
+                </div>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Connects to a specific host and port</li>
+                    <li>Receives data continuously from that connection</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Listen to data from localhost:9999
+df = spark.readStream.format("socket") \
+    .option("host", "localhost") \
+    .option("port", 9999) \
+    .load()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Testing streaming applications</li>
+                    <li>Simple data feeds</li>
+                    <li>Development environments</li>
+                </ul>
+
+                <h3><i class="fas fa-tachometer-alt"></i> 5. Rate Source (for testing)</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Generates synthetic data at a specified rate</li>
+                    <li>Perfect for testing and benchmarking</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Generate data at a specified rate for testing purposes.</p>
+                </div>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Creates fake data rows at regular intervals</li>
+                    <li>You specify how many rows per second</li>
+                    <li>Great for load testing your streaming logic</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Generate 1000 rows per second for testing
+df = spark.readStream.format("rate") \
+    .option("rowsPerSecond", 1000) \
+    .load()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Performance testing</li>
+                    <li>Development without real data</li>
+                    <li>Stress testing your streaming application</li>
+                </ul>
+
+                <h3><i class="fas fa-chart-line"></i> 6. Rate per Micro-batch Source (for testing)</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Similar to Rate Source but more controlled</li>
+                    <li>Provides consistent number of rows per micro-batch</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Compared to rate source, this data source provides a consistent set of input rows per micro-batch regardless of query execution.</p>
+                </div>
+
+                <p><strong>Key Difference:</strong></p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Source Type</th>
+                                <th>Behavior</th>
+                                <th>Best For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Rate Source</strong></td>
+                                <td>Generates rows continuously at specified rate</td>
+                                <td>General performance testing</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Rate per Micro-batch</strong></td>
+                                <td>Generates fixed number of rows per batch</td>
+                                <td>Predictable load testing</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Testing with predictable data volumes</li>
+                    <li>Consistent load testing</li>
+                    <li>Debugging streaming logic</li>
+                </ul>
+
+                <h2><i class="fas fa-upload"></i> DATA SINKS (Output)</h2>
+
+                <p>Let me explain each sink in detail:</p>
+
+                <h3><i class="fas fa-folder"></i> 1. File Sinks</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Writes processed data to files in various formats</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Write data to files in various formats like CSV, JSON, Parquet, Avro, ORC, etc.</p>
+                </div>
+
+                <p><strong>Supported Formats:</strong></p>
+                <ul>
+                    <li><strong>CSV:</strong> For Excel compatibility</li>
+                    <li><strong>JSON:</strong> For web applications</li>
+                    <li><strong>Parquet:</strong> For analytics (highly compressed)</li>
+                    <li><strong>Avro:</strong> For schema evolution</li>
+                    <li><strong>ORC:</strong> For fast queries</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Write results to Parquet files
+query = df.writeStream.format("parquet") \
+    .option("path", "/output/results") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Data archival</li>
+                    <li>Feeding data warehouses</li>
+                    <li>Creating reports for analysts</li>
+                </ul>
+
+                <h3><i class="fas fa-rocket"></i> 2. Kafka Sink</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Writes processed results back to Kafka topics</li>
+                    <li>Creates a streaming pipeline chain</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Write data to Apache Kafka topics.</p>
+                </div>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Your streaming app processes data from one Kafka topic</li>
+                    <li>Writes results to another Kafka topic</li>
+                    <li>Other applications can consume these results</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Write results back to Kafka
+query = df.writeStream.format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092") \
+    .option("topic", "processed-events") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Multi-stage processing pipelines</li>
+                    <li>Real-time notifications</li>
+                    <li>Feeding downstream applications</li>
+                </ul>
+
+                <h3><i class="fas fa-terminal"></i> 3. Console Sink</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Prints data to the console/terminal</li>
+                    <li>Perfect for debugging and development</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Print data to the console for debugging and testing purposes.</p>
+                </div>
+
+                <div class="code-block">
+<pre># Print results to console for debugging
+query = df.writeStream.format("console").start()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Development and testing</li>
+                    <li>Debugging streaming logic</li>
+                    <li>Quick data inspection</li>
+                    <li>Demonstrations</li>
+                </ul>
+
+                <h3><i class="fas fa-mountain"></i> 4. Delta Lake Sink</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Writes data to Delta Lake tables</li>
+                    <li>Delta Lake provides ACID transactions on data lakes</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Write data to Delta Lake tables.</p>
+                </div>
+
+                <p><strong>Key Benefits:</strong></p>
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4>ACID Transactions</h4>
+                        <p>Reliable data writes with consistency guarantees</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </div>
+                        <h4>Schema Evolution</h4>
+                        <p>Can change table structure over time</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <h4>Time Travel</h4>
+                        <p>Can query historical versions of data</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-sync-alt"></i>
+                        </div>
+                        <h4>Upserts</h4>
+                        <p>Can update existing records efficiently</p>
+                    </div>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Data lakes with reliability requirements</li>
+                    <li>Analytics workloads</li>
+                    <li>Data versioning needs</li>
+                </ul>
+
+                <h3><i class="fas fa-database"></i> 5. JDBC Sink</h3>
+
+                <p><strong>What it is:</strong></p>
+                <ul>
+                    <li>Writes data to relational databases</li>
+                    <li>Uses JDBC (Java Database Connectivity)</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p>Write data to relational databases using JDBC.</p>
+                </div>
+
+                <p><strong>Supported Databases:</strong></p>
+                <ul>
+                    <li>MySQL, PostgreSQL, Oracle, SQL Server, etc.</li>
+                </ul>
+
+                <div class="code-block">
+<pre># Write to MySQL database
+query = df.writeStream.format("jdbc") \
+    .option("url", "jdbc:mysql://localhost/mydb") \
+    .option("dbtable", "results") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Feeding operational databases</li>
+                    <li>Real-time dashboards</li>
+                    <li>Integrating with existing systems</li>
+                </ul>
+
+                <h2><i class="fas fa-sync-alt"></i> How Sources and Sinks Work Together</h2>
+
+                <h3><i class="fas fa-arrow-right"></i> Simple Pipeline Example:</h3>
+
+                <div class="diagram-container">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                        <div style="background: #e3f2fd; padding: 1rem; border-radius: 8px; text-align: center; color: #1976d2; font-weight: bold;">
+                            Kafka Source
+                        </div>
+                        <div style="font-size: 1.5rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        <div style="background: #f3e5f5; padding: 1rem; border-radius: 8px; text-align: center; color: #7b1fa2; font-weight: bold;">
+                            PySpark Streaming
+                        </div>
+                        <div style="font-size: 1.5rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px; text-align: center; color: #388e3c; font-weight: bold;">
+                            Database Sink
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 2rem; margin-top: 1rem; flex-wrap: wrap; font-size: 0.9rem; color: #666;">
+                        <div>Real-time data</div>
+                        <div>Process & analyze</div>
+                        <div>Store results</div>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-project-diagram"></i> Complex Pipeline Example:</h3>
+
+                <div class="diagram-container">
+                    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 2rem; align-items: center;">
+                        <!-- Multiple Sources -->
+                        <div style="background: #e3f2fd; padding: 1.5rem; border-radius: 12px;">
+                            <h4 style="color: #1976d2; text-align: center; margin-bottom: 1rem;">Multiple Sources</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Kafka (user events)</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Files (product data)</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Socket (test data)</div>
+                            </div>
+                        </div>
+
+                        <!-- Processing -->
+                        <div style="background: #f3e5f5; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                            <h4 style="color: #7b1fa2; margin-bottom: 1rem;">PySpark Streaming</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; font-size: 0.9rem;">Join data</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; font-size: 0.9rem;">Calculate metrics</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; font-size: 0.9rem;">Detect anomalies</div>
+                            </div>
+                        </div>
+
+                        <!-- Multiple Sinks -->
+                        <div style="background: #fff8e1; padding: 1.5rem; border-radius: 12px;">
+                            <h4 style="color: #f57c00; text-align: center; margin-bottom: 1rem;">Multiple Sinks</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Kafka (alerts)</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Database (metrics)</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Files (reports)</div>
+                                <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center; font-size: 0.9rem;">Console (debug)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-bullseye"></i> Choosing the Right Source and Sink</h2>
+
+                <h3><i class="fas fa-download"></i> For Sources:</h3>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Use Case</th>
+                                <th>Recommended Source</th>
+                                <th>Why</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>High-volume, real-time data</td>
+                                <td><strong>Kafka</strong></td>
+                                <td>Built for high-throughput streaming</td>
+                            </tr>
+                            <tr>
+                                <td>Log files</td>
+                                <td><strong>Flume</strong> or <strong>File Source</strong></td>
+                                <td>Specialized for log collection</td>
+                            </tr>
+                            <tr>
+                                <td>Testing/Development</td>
+                                <td><strong>Socket</strong> or <strong>Rate Source</strong></td>
+                                <td>Easy to set up and control</td>
+                            </tr>
+                            <tr>
+                                <td>Batch files</td>
+                                <td><strong>File Source</strong></td>
+                                <td>Monitors directories for new files</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3><i class="fas fa-upload"></i> For Sinks:</h3>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Use Case</th>
+                                <th>Recommended Sink</th>
+                                <th>Why</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Real-time alerts</td>
+                                <td><strong>Kafka Sink</strong></td>
+                                <td>Fast message delivery</td>
+                            </tr>
+                            <tr>
+                                <td>Analytics/Reporting</td>
+                                <td><strong>File Sink</strong> (Parquet) or <strong>Delta Lake</strong></td>
+                                <td>Optimized for analytical queries</td>
+                            </tr>
+                            <tr>
+                                <td>Operational systems</td>
+                                <td><strong>JDBC Sink</strong></td>
+                                <td>Direct database integration</td>
+                            </tr>
+                            <tr>
+                                <td>Development/Testing</td>
+                                <td><strong>Console Sink</strong></td>
+                                <td>Easy to see results immediately</td>
+                            </tr>
+                            <tr>
+                                <td>Data archival</td>
+                                <td><strong>File Sink</strong></td>
+                                <td>Long-term storage</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2><i class="fas fa-star"></i> Real-World Complete Example</h2>
+
+                <div class="highlight-box example">
+                    <h4><i class="fas fa-shopping-cart"></i> Scenario: E-commerce Real-time Analytics</h4>
+
+                    <h5><i class="fas fa-download"></i> Sources:</h5>
+                    <ul>
+                        <li><strong>Kafka:</strong> User clickstream data</li>
+                        <li><strong>File:</strong> Product catalog updates</li>
+                        <li><strong>JDBC:</strong> Customer information</li>
+                    </ul>
+
+                    <h5><i class="fas fa-brain"></i> Processing:</h5>
+                    <ul>
+                        <li>Join clickstream with product data</li>
+                        <li>Calculate real-time metrics</li>
+                        <li>Detect unusual patterns</li>
+                    </ul>
+
+                    <h5><i class="fas fa-upload"></i> Sinks:</h5>
+                    <ul>
+                        <li><strong>Kafka:</strong> Send alerts for unusual activity</li>
+                        <li><strong>Delta Lake:</strong> Store aggregated metrics</li>
+                        <li><strong>JDBC:</strong> Update customer profiles</li>
+                        <li><strong>Console:</strong> Debug information during development</li>
+                    </ul>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>Think of PySpark Streaming as a smart factory:</strong></p>
+                    
+                    <h4><i class="fas fa-door-open"></i> Inputs (Sources):</h4>
+                    <ul>
+                        <li><strong>Kafka:</strong> Live conveyor belt of data</li>
+                        <li><strong>Files:</strong> Boxes of data delivered regularly</li>
+                        <li><strong>Flume:</strong> Specialized log data collector</li>
+                        <li><strong>Socket:</strong> Direct data pipe (for testing)</li>
+                        <li><strong>Rate:</strong> Fake data generator (for testing)</li>
+                    </ul>
+
+                    <h4><i class="fas fa-industry"></i> Factory (PySpark Streaming):</h4>
+                    <ul>
+                        <li>Processes all incoming data</li>
+                        <li>Applies your business logic</li>
+                        <li>Transforms raw data into insights</li>
+                    </ul>
+
+                    <h4><i class="fas fa-shipping-fast"></i> Outputs (Sinks):</h4>
+                    <ul>
+                        <li><strong>Files:</strong> Store results in various formats</li>
+                        <li><strong>Kafka:</strong> Send to other systems</li>
+                        <li><strong>Database:</strong> Update operational systems</li>
+                        <li><strong>Console:</strong> Show results for debugging</li>
+                        <li><strong>Delta Lake:</strong> Reliable data lake storage</li>
+                    </ul>
+                </div>
+
+                <p><strong>The beauty is you can mix and match any source with any sink based on your needs!</strong></p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="pyspark-streaming.html" class="btn btn-primary">
+                        <i class="fas fa-home"></i>
+                        Back to Home
+                    </a>
+                    <a href="micro-batch-processing.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Micro-batch Processing
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Data Sources</h4>
+                    <ul>
+                        <li>Kafka (Real-time)</li>
+                        <li>Files (Batch)</li>
+                        <li>Flume (Logs)</li>
+                        <li>Socket/Rate (Testing)</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Data Sinks</h4>
+                    <ul>
+                        <li>Files (Storage)</li>
+                        <li>Databases (Operations)</li>
+                        <li>Kafka (Pipelines)</li>
+                        <li>Console (Debug)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Window Operations - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+                <li><a href="stream-applications.html" class="nav-link">Stream Apps</a></li>
+                <li><a href="structured-streaming.html" class="nav-link">Structured Streaming</a></li>
+                <li><a href="kafka-integration.html" class="nav-link">Kafka Integration</a></li>
+                <li><a href="window-operations.html" class="nav-link active">Window Operations</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">Window Operations</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-window-maximize"></i>
+                    Window Operations
+                </h1>
+                <p class="page-description">
+                    Learn about time-based analytics with window operations including sliding windows, tumbling windows, and session windows for real-time data processing.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-window-maximize"></i> Window Operations - Time-Based Analytics</h2>
+
+                <div class="highlight-box">
+                    <p>Framework provides a simplified way to aggregate data over a pre-defined event-time window period. In real-time streaming, a record is an event happened at a particular time. PySpark allows every message to carry a timestamp along with other fields. Aggregations and joins are time dependent and timestamp plays a key role here.</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What are Window Operations?</h3>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong><br>
+                    Imagine you're watching traffic from your window:</p>
+                    <ul>
+                        <li><strong>Regular counting:</strong> "How many cars passed today?" (all day)</li>
+                        <li><strong>Window counting:</strong> "How many cars pass every 10 minutes?" (time windows)</li>
+                    </ul>
+                </div>
+
+                <p><strong>In streaming terms:</strong></p>
+                <ul>
+                    <li>Instead of analyzing <strong>all data ever</strong>, you analyze data in <strong>time chunks</strong></li>
+                    <li>Like taking <strong>snapshots</strong> of your data every few minutes</li>
+                </ul>
+
+                <h2><i class="fas fa-clock"></i> Why Do We Need Windows?</h2>
+
+                <h3><i class="fas fa-exclamation-triangle"></i> The Problem with Regular Aggregations:</h3>
+                <div class="code-block">
+<pre># This counts ALL messages ever received
+total_count = df.groupBy("MachineID").count()
+# Result: Machine1 has 1,000,000 messages (since beginning of time)</pre>
+                </div>
+
+                <h3><i class="fas fa-check-circle"></i> The Solution with Windows:</h3>
+                <div class="code-block">
+<pre># This counts messages in 10-minute windows
+windowed_count = df.groupBy(
+    window(df.timestamp, "10 minutes"),
+    df.MachineID
+).count()
+# Result: Machine1 had 50 messages between 2:00-2:10 PM</pre>
+                </div>
+
+                <div class="highlight-box">
+                    <p><strong>Business Value:</strong></p>
+                    <ul>
+                        <li><strong>"How many errors occurred in the last hour?"</strong></li>
+                        <li><strong>"What's the average temperature every 15 minutes?"</strong></li>
+                        <li><strong>"Which machines were most active this morning?"</strong></li>
+                    </ul>
+                </div>
+
+                <h2><i class="fas fa-clock"></i> Event Time vs Processing Time</h2>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4>Event Time</h4>
+                        <ul>
+                            <li><strong>When the event actually happened</strong></li>
+                            <li>Like when a sensor reading was taken</li>
+                            <li><strong>What we usually care about for analysis</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <h4>Processing Time</h4>
+                        <ul>
+                            <li><strong>When PySpark processed the message</strong></li>
+                            <li>Could be seconds or minutes later</li>
+                            <li><strong>Not usually what we want for business logic</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Example:</strong></p>
+                    <div class="code-block">
+<pre>Sensor reading taken: 2:00:00 PM (Event Time)
+Network delay...
+PySpark processes it: 2:00:30 PM (Processing Time)
+
+For analysis, we want to use 2:00:00 PM!</pre>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-code"></i> Code Example Breakdown</h2>
+
+                <div class="highlight-box">
+                    <p>PySpark Structured Streaming allows to define time-boundaries called as Windows while performing aggregations like SUM() on DataFrames. In SQL queries, aggregations are applied only on the records within that time window.</p>
+                </div>
+
+                <div class="code-block">
+<pre># Group the data by defined window duration and sliding duration and perform the required aggregations.
+# window duration is 20 minutes, sliding duration is 10 minutes
+windowedMachineCounts = SensorDF.groupBy(
+    window(SensorDF.timestamp, "20 minutes", "10 minutes"),
+    SensorDF.MachineID
+).count()</pre>
+                </div>
+
+                <p><strong>Let me explain each part:</strong></p>
+
+                <h3><i class="fas fa-window-maximize"></i> window(SensorDF.timestamp, "20 minutes", "10 minutes"):</h3>
+                <ul>
+                    <li><strong>First parameter:</strong> <span class="inline-code">SensorDF.timestamp</span> = Which column has the time</li>
+                    <li><strong>Second parameter:</strong> <span class="inline-code">"20 minutes"</span> = <strong>Window duration</strong> (how long each window is)</li>
+                    <li><strong>Third parameter:</strong> <span class="inline-code">"10 minutes"</span> = <strong>Sliding interval</strong> (how often to create new windows)</li>
+                </ul>
+
+                <h3><i class="fas fa-layer-group"></i> groupBy(..., SensorDF.MachineID):</h3>
+                <ul>
+                    <li>Group by <strong>both window AND MachineID</strong></li>
+                    <li>Each combination gets its own count</li>
+                </ul>
+
+                <h3><i class="fas fa-calculator"></i> .count():</h3>
+                <ul>
+                    <li>Count messages in each group</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Sample Output:</strong></p>
+                    <div class="code-block">
+<pre>+------------------------------------------+---------+-----+
+|window                                    |MachineID|count|
++------------------------------------------+---------+-----+
+|[2024-01-01 14:00:00, 2024-01-01 14:20:00]|M001     |15   |
+|[2024-01-01 14:10:00, 2024-01-01 14:30:00]|M001     |18   |
+|[2024-01-01 14:00:00, 2024-01-01 14:20:00]|M002     |12   |
++------------------------------------------+---------+-----+</pre>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-th"></i> Types of Windows - Detailed Explanation</h2>
+
+                <div class="highlight-box">
+                    <p>Below are the three types of windows supported in PySpark Structured Streaming.</p>
+                </div>
+
+                <h3><i class="fas fa-sync-alt"></i> 1. Sliding Windows</h3>
+
+                <!-- Sliding Windows Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Sliding Windows - Overlapping Time Periods</div>
+                    <div style="position: relative; background: #f8f9ff; padding: 2rem; border-radius: 12px; margin: 2rem 0;">
+                        
+                        <!-- Timeline -->
+                        <div style="position: absolute; bottom: 1rem; left: 2rem; right: 2rem; height: 2px; background: #ff9800;"></div>
+                        <div style="position: absolute; bottom: 0.5rem; right: 2rem; color: #ff9800; font-weight: bold;">Time →</div>
+                        
+                        <!-- Messages -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; padding: 0 2rem;">
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                        </div>
+                        
+                        <!-- Windows -->
+                        <div style="position: relative; height: 120px;">
+                            <!-- Window X -->
+                            <div style="position: absolute; left: 10%; width: 30%; height: 80px; border: 3px solid #4caf50; border-radius: 8px; background: rgba(76, 175, 80, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #2e7d32;">
+                                Window X
+                            </div>
+                            
+                            <!-- Window X+1 -->
+                            <div style="position: absolute; left: 25%; width: 30%; height: 80px; border: 3px solid #ff5722; border-radius: 8px; background: rgba(255, 87, 34, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #d84315; top: 40px;">
+                                Window X+1
+                            </div>
+                            
+                            <!-- Window X+2 -->
+                            <div style="position: absolute; left: 40%; width: 30%; height: 80px; border: 3px solid #9c27b0; border-radius: 8px; background: rgba(156, 39, 176, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #7b1fa2; top: 80px;">
+                                Window X+2
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 1rem; color: #666; font-style: italic;">
+                            Messages (blue squares) can appear in multiple overlapping windows
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Key Characteristics:</strong></p>
+                <ul>
+                    <li><strong>Fixed-size</strong> time periods (e.g., 20 minutes each)</li>
+                    <li><strong>Overlapping</strong> windows</li>
+                    <li>Same message can be in <strong>multiple windows</strong></li>
+                    <li>Need <strong>two parameters</strong>: window duration + sliding interval</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Real-world Example:</strong></p>
+                    <div class="code-block">
+<pre># 20-minute windows, sliding every 10 minutes
+windowed_data = df.groupBy(
+    window(df.timestamp, "20 minutes", "10 minutes"),
+    df.MachineID
+).avg("Temperature")</pre>
+                    </div>
+
+                    <p><strong>Timeline:</strong></p>
+                    <div class="code-block">
+<pre>2:00 PM - 2:20 PM: Window 1 (20 minutes)
+2:10 PM - 2:30 PM: Window 2 (20 minutes, overlaps with Window 1)
+2:20 PM - 2:40 PM: Window 3 (20 minutes, overlaps with Window 2)</pre>
+                    </div>
+
+                    <p><strong>A message at 2:15 PM appears in:</strong></p>
+                    <ul>
+                        <li>✅ Window 1 (2:00-2:20)</li>
+                        <li>✅ Window 2 (2:10-2:30)</li>
+                        <li>❌ Window 3 (2:20-2:40)</li>
+                    </ul>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li><strong>Smooth trend analysis</strong> (overlapping gives smoother curves)</li>
+                    <li><strong>Moving averages</strong> (like stock market technical analysis)</li>
+                    <li><strong>Anomaly detection</strong> (detect patterns across overlapping periods)</li>
+                </ul>
+
+                <h3><i class="fas fa-th-large"></i> 2. Tumbling Windows</h3>
+
+                <!-- Tumbling Windows Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Tumbling Windows - Non-overlapping Time Periods</div>
+                    <div style="background: #f8f9ff; padding: 2rem; border-radius: 12px; margin: 2rem 0;">
+                        
+                        <!-- Timeline -->
+                        <div style="position: relative; margin-bottom: 2rem;">
+                            <div style="height: 2px; background: #ff9800; margin-bottom: 0.5rem;"></div>
+                            <div style="text-align: right; color: #ff9800; font-weight: bold;">Time →</div>
+                        </div>
+                        
+                        <!-- Messages -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                        </div>
+                        
+                        <!-- Windows -->
+                        <div style="display: flex; gap: 0; height: 80px; margin-bottom: 1rem;">
+                            <div style="flex: 1; border: 3px solid #4caf50; border-radius: 8px 0 0 8px; background: rgba(76, 175, 80, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #2e7d32;">
+                                Window X
+                            </div>
+                            <div style="flex: 1; border: 3px solid #ff5722; border-left: none; background: rgba(255, 87, 34, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #d84315;">
+                                Window X+1
+                            </div>
+                            <div style="flex: 1; border: 3px solid #9c27b0; border-left: none; border-radius: 0 8px 8px 0; background: rgba(156, 39, 176, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #7b1fa2;">
+                                Window X+2
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; color: #666; font-style: italic;">
+                            Each message appears in exactly one window - no gaps, no overlaps
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Key Characteristics:</strong></p>
+                <ul>
+                    <li><strong>Fixed-size</strong> but <strong>non-overlapping</strong></li>
+                    <li><strong>No gaps</strong> between windows</li>
+                    <li>Each message in <strong>exactly one window</strong></li>
+                    <li>Need <strong>only one parameter</strong>: window duration</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Real-world Example:</strong></p>
+                    <div class="code-block">
+<pre># 15-minute tumbling windows
+tumbling_data = df.groupBy(
+    window(df.timestamp, "15 minutes"),  # Only one parameter!
+    df.MachineID
+).sum("ErrorCount")</pre>
+                    </div>
+
+                    <p><strong>Timeline:</strong></p>
+                    <div class="code-block">
+<pre>2:00 PM - 2:15 PM: Window 1
+2:15 PM - 2:30 PM: Window 2 (starts exactly when Window 1 ends)
+2:30 PM - 2:45 PM: Window 3 (starts exactly when Window 2 ends)</pre>
+                    </div>
+
+                    <p><strong>A message at 2:15 PM appears in:</strong></p>
+                    <ul>
+                        <li>❌ Window 1 (2:00-2:15) - 2:15 is the end boundary (excluded)</li>
+                        <li>✅ Window 2 (2:15-2:30) - 2:15 is the start boundary (included)</li>
+                    </ul>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li><strong>Hourly/daily reports</strong> (clean, non-overlapping periods)</li>
+                    <li><strong>Billing systems</strong> (each transaction in exactly one billing period)</li>
+                    <li><strong>Performance metrics</strong> (CPU usage per hour, exactly once)</li>
+                </ul>
+
+                <h3><i class="fas fa-users"></i> 3. Session Windows</h3>
+
+                <!-- Session Windows Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Session Windows - Activity-based Variable Windows</div>
+                    <div style="background: #f8f9ff; padding: 2rem; border-radius: 12px; margin: 2rem 0;">
+                        
+                        <!-- Timeline -->
+                        <div style="position: relative; margin-bottom: 2rem;">
+                            <div style="height: 2px; background: #ff9800; margin-bottom: 0.5rem;"></div>
+                            <div style="text-align: right; color: #ff9800; font-weight: bold;">Time →</div>
+                        </div>
+                        
+                        <!-- Messages and Gap -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+                            <!-- First burst of activity -->
+                            <div style="display: flex; gap: 0.5rem;">
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            </div>
+                            
+                            <!-- Idle Gap -->
+                            <div style="flex: 1; margin: 0 2rem; padding: 1rem; background: rgba(255, 152, 0, 0.1); border: 2px dashed #ff9800; border-radius: 8px; text-align: center; color: #f57c00; font-style: italic; font-weight: bold;">
+                                Idle and inactive gap
+                            </div>
+                            
+                            <!-- Second burst of activity -->
+                            <div style="display: flex; gap: 0.5rem;">
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                                <div style="width: 20px; height: 20px; background: #2196f3; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Windows -->
+                        <div style="display: flex; align-items: center; gap: 2rem; height: 80px;">
+                            <div style="flex: 1; border: 3px solid #4caf50; border-radius: 8px; background: rgba(76, 175, 80, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #2e7d32; height: 100%;">
+                                Window X
+                            </div>
+                            
+                            <div style="flex: 1; border: 3px solid #9c27b0; border-radius: 8px; background: rgba(156, 39, 176, 0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #7b1fa2; height: 100%;">
+                                Window X+1
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 1rem; color: #666; font-style: italic;">
+                            Windows are created based on activity periods separated by idle gaps
+                        </div>
+                    </div>
+                </div>
+
+                <p><strong>Key Characteristics:</strong></p>
+                <ul>
+                    <li><strong>Variable-size</strong> windows</li>
+                    <li>Based on <strong>activity periods</strong></li>
+                    <li>Separated by <strong>idle/inactive gaps</strong></li>
+                    <li><strong>Dynamic</strong> - windows grow as activity continues</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Real-world Example:</strong></p>
+                    <div class="code-block">
+<pre># Session windows with 30-minute timeout
+session_data = df.groupBy(
+    session_window(df.timestamp, "30 minutes"),
+    df.UserID
+).count()</pre>
+                    </div>
+
+                    <p><strong>How it works:</strong></p>
+                    <div class="code-block">
+<pre>User Activity Timeline:
+2:00 PM - Login
+2:05 PM - Click page
+2:10 PM - Make purchase
+[30 minutes of inactivity]
+2:45 PM - Login again
+2:50 PM - Browse products
+
+Result:
+Session 1: 2:00 PM - 2:10 PM (3 events)
+Session 2: 2:45 PM - 2:50 PM (2 events)</pre>
+                    </div>
+                </div>
+
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li><strong>User session analysis</strong> (website/app usage sessions)</li>
+                    <li><strong>Machine operation cycles</strong> (when machine starts/stops working)</li>
+                    <li><strong>Call center interactions</strong> (related calls grouped together)</li>
+                </ul>
+
+                <h2><i class="fas fa-balance-scale"></i> Detailed Comparison</h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Window Type</th>
+                                <th>Overlapping?</th>
+                                <th>Size</th>
+                                <th>Parameters</th>
+                                <th>Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Sliding</strong></td>
+                                <td>✅ Yes</td>
+                                <td>Fixed</td>
+                                <td>Duration + Sliding interval</td>
+                                <td>Smooth trends, moving averages</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tumbling</strong></td>
+                                <td>❌ No</td>
+                                <td>Fixed</td>
+                                <td>Duration only</td>
+                                <td>Reports, billing, metrics</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Session</strong></td>
+                                <td>❌ No</td>
+                                <td>Variable</td>
+                                <td>Timeout gap</td>
+                                <td>User sessions, activity cycles</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2><i class="fas fa-laptop-code"></i> Practical Examples</h2>
+
+                <h3><i class="fas fa-thermometer-half"></i> Example 1: Temperature Monitoring (Sliding)</h3>
+                <div class="code-block">
+<pre># Monitor average temperature with smooth transitions
+temp_trends = sensor_df.groupBy(
+    window(sensor_df.timestamp, "1 hour", "15 minutes"),
+    sensor_df.MachineID
+).avg("Temperature")
+
+# Result: Overlapping 1-hour windows every 15 minutes
+# Smooth temperature trend analysis</pre>
+                </div>
+
+                <p><strong>Business Value:</strong> Detect gradual temperature changes and trends</p>
+
+                <h3><i class="fas fa-chart-bar"></i> Example 2: Hourly Reports (Tumbling)</h3>
+                <div class="code-block">
+<pre># Generate clean hourly reports
+hourly_stats = sensor_df.groupBy(
+    window(sensor_df.timestamp, "1 hour"),
+    sensor_df.MachineID
+).agg(
+    avg("Temperature").alias("avg_temp"),
+    max("Pressure").alias("max_pressure"),
+    count("*").alias("reading_count")
+)
+
+# Result: Clean hourly reports, no overlap</pre>
+                </div>
+
+                <p><strong>Business Value:</strong> Clear performance metrics for each hour</p>
+
+                <h3><i class="fas fa-user"></i> Example 3: User Sessions (Session)</h3>
+                <div class="code-block">
+<pre># Track user activity sessions
+user_sessions = clickstream_df.groupBy(
+    session_window(clickstream_df.timestamp, "20 minutes"),
+    clickstream_df.UserID
+).agg(
+    count("*").alias("clicks_in_session"),
+    collect_list("page").alias("pages_visited")
+)
+
+# Result: Variable-length sessions based on user activity</pre>
+                </div>
+
+                <p><strong>Business Value:</strong> Understand user engagement patterns</p>
+
+                <h2><i class="fas fa-cogs"></i> Advanced Window Features</h2>
+
+                <h3><i class="fas fa-water"></i> Watermarks (Handling Late Data)</h3>
+                <div class="code-block">
+<pre># Handle data that arrives late
+windowed_with_watermark = sensor_df \
+    .withWatermark("timestamp", "10 minutes") \
+    .groupBy(
+        window(sensor_df.timestamp, "5 minutes"),
+        sensor_df.MachineID
+    ).count()</pre>
+                </div>
+
+                <p><strong>What watermarks do:</strong></p>
+                <ul>
+                    <li><strong>Allow late data</strong> up to 10 minutes</li>
+                    <li><strong>Close windows</strong> after watermark passes</li>
+                    <li><strong>Prevent infinite memory usage</strong></li>
+                </ul>
+
+                <h3><i class="fas fa-list"></i> Multiple Aggregations</h3>
+                <div class="code-block">
+<pre># Multiple metrics in one window
+comprehensive_stats = sensor_df.groupBy(
+    window(sensor_df.timestamp, "10 minutes"),
+    sensor_df.MachineID
+).agg(
+    avg("Temperature").alias("avg_temp"),
+    max("Temperature").alias("max_temp"),
+    min("Temperature").alias("min_temp"),
+    count("*").alias("reading_count"),
+    sum(when(col("VibrationSignal") == 1, 1).otherwise(0)).alias("vibration_alerts")
+)</pre>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>Window operations are like taking photos at different intervals:</strong></p>
+                    
+                    <h4><i class="fas fa-camera"></i> Sliding Windows:</h4>
+                    <ul>
+                        <li><strong>Overlapping photos</strong> every few minutes</li>
+                        <li><strong>Smooth movie-like</strong> analysis</li>
+                        <li>Same event appears in <strong>multiple photos</strong></li>
+                    </ul>
+
+                    <h4><i class="fas fa-images"></i> Tumbling Windows:</h4>
+                    <ul>
+                        <li><strong>Non-overlapping snapshots</strong> at regular intervals</li>
+                        <li><strong>Clean, distinct periods</strong></li>
+                        <li>Each event in <strong>exactly one photo</strong></li>
+                    </ul>
+
+                    <h4><i class="fas fa-video"></i> Session Windows:</h4>
+                    <ul>
+                        <li><strong>Variable-length videos</strong> based on activity</li>
+                        <li><strong>Start recording</strong> when activity begins</li>
+                        <li><strong>Stop recording</strong> after period of inactivity</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <p><strong>Key Benefits:</strong></p>
+                    <ul>
+                        <li><strong>Time-based insights</strong> instead of all-time totals</li>
+                        <li><strong>Real-time trends</strong> and patterns</li>
+                        <li><strong>Scalable</strong> to massive data streams</li>
+                        <li><strong>Flexible</strong> for different business needs</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Choose based on your needs:</strong></p>
+                    <ul>
+                        <li><strong>Smooth trends</strong> → Sliding windows</li>
+                        <li><strong>Clean reports</strong> → Tumbling windows</li>
+                        <li><strong>Activity sessions</strong> → Session windows</li>
+                    </ul>
+                </div>
+
+                <p>Think of windows as <strong>different ways to slice time</strong> for your analysis - each gives you different insights into your streaming data!</p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="pyspark-streaming.html" class="btn btn-primary">
+                        <i class="fas fa-home"></i>
+                        Back to Home
+                    </a>
+                    <a href="kafka-integration.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Kafka Integration
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Window Types</h4>
+                    <ul>
+                        <li>Sliding Windows</li>
+                        <li>Tumbling Windows</li>
+                        <li>Session Windows</li>
+                        <li>Event vs Processing Time</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Advanced Features</h4>
+                    <ul>
+                        <li>Watermarks</li>
+                        <li>Late Data Handling</li>
+                        <li>Multiple Aggregations</li>
+                        <li>Time-based Analytics</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

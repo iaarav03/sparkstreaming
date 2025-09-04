@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-batch Processing & DStreams - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link active">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">Micro-batch Processing & DStreams</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-cubes"></i>
+                    Micro-batch Processing & DStreams
+                </h1>
+                <p class="page-description">
+                    Learn how PySpark uses micro-batch processing to handle streaming data, understand DStreams, receivers, and the complete streaming workflow with detailed explanations.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-fire"></i> Micro-batch Processing - The Heart of PySpark Streaming</h2>
+
+                <div class="highlight-box">
+                    <p>PySpark streaming uses "Micro-batch" processing, wherein computations happen on small batches of data as illustrated below.</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What is "Micro-batch" Processing?</h3>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong><br>
+                    Imagine you're at a buffet restaurant:</p>
+                    <ul>
+                        <li><strong>Traditional batch processing</strong> = Wait for ALL customers to arrive, then serve everyone at once</li>
+                        <li><strong>Real-time processing</strong> = Serve each customer individually as they arrive (very fast but complex)</li>
+                        <li><strong>Micro-batch processing</strong> = Serve small groups of customers every few minutes (best of both worlds!)</li>
+                    </ul>
+                </div>
+
+                <p><strong>In PySpark terms:</strong></p>
+                <ul>
+                    <li>Instead of processing data one record at a time (true real-time)</li>
+                    <li>Instead of waiting for huge amounts of data (traditional batch)</li>
+                    <li><strong>Process small chunks of data at regular intervals</strong></li>
+                </ul>
+
+                <h2><i class="fas fa-chart-line"></i> How Micro-batch Processing Works</h2>
+
+                <!-- Micro-batch Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Micro-batch Processing Flow</div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;">
+                        
+                        <!-- Continuous Stream -->
+                        <div style="flex: 2; background: #e3f2fd; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                            <h4 style="color: #1976d2; margin-bottom: 1rem;">
+                                <i class="fas fa-water"></i> Continuous Input Data Stream
+                            </h4>
+                            <div style="background: #bbdefb; padding: 1rem; border-radius: 8px;">
+                                Data flows continuously like a river
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Processing Engine -->
+                        <div style="flex: 2; background: #f3e5f5; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                            <h4 style="color: #7b1fa2; margin-bottom: 1rem;">
+                                <i class="fas fa-cogs"></i> Stream Processing Engine
+                            </h4>
+                            <div style="background: #ce93d8; padding: 1rem; border-radius: 8px;">
+                                Chops stream into small batches
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Batches -->
+                        <div style="flex: 3; background: #e8f5e8; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                            <h4 style="color: #388e3c; margin-bottom: 1rem;">
+                                <i class="fas fa-cubes"></i> Data Sliced into Batches
+                            </h4>
+                            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; min-width: 60px;">Batch 1</div>
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; min-width: 60px;">Batch 2</div>
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; min-width: 60px;">Batch 3</div>
+                                <div style="background: #c8e6c9; padding: 0.5rem; border-radius: 6px; min-width: 60px;">...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-clock"></i> Real Example:</h3>
+                <div class="code-block">
+<pre>Time 0-1 second: [tweet1, tweet2, tweet3] → Batch 1
+Time 1-2 seconds: [tweet4, tweet5] → Batch 2  
+Time 2-3 seconds: [tweet6, tweet7, tweet8, tweet9] → Batch 3</pre>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Continuous data stream is divided into time bound batches. Processing logic is applied on each batch. Micro batch processing dynamically manages the load with faster failure recovery.</p>
+                </div>
+
+                <h2><i class="fas fa-muscle"></i> Key Benefits of Micro-batch Processing</h2>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <h4>Dynamic Load Management</h4>
+                        <ul>
+                            <li><strong>Heavy load period:</strong> System automatically adjusts</li>
+                            <li><strong>Light load period:</strong> Uses fewer resources</li>
+                            <li>Like having elastic capacity that grows and shrinks</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-first-aid"></i>
+                        </div>
+                        <h4>Faster Failure Recovery</h4>
+                        <ul>
+                            <li>If one micro-batch fails, only that small chunk is lost</li>
+                            <li>Easy to reprocess just that small batch</li>
+                            <li>Like losing one page of a book instead of the whole book</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <h4>Balance of Speed and Reliability</h4>
+                        <ul>
+                            <li>Faster than traditional batch processing</li>
+                            <li>More reliable than true real-time processing</li>
+                            <li>Perfect middle ground!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-cogs"></i> Spark Streaming Workflow (Detailed Explanation)</h2>
+
+                <p>Let me break down each step from the workflow:</p>
+
+                <h3><i class="fas fa-cut"></i> Step 1: Discretization (Chopping)</h3>
+                <div class="highlight-box">
+                    <p>Spark discretizes (divides) the live streaming data into small time bounded micro batches</p>
+                </div>
+
+                <p><strong>What this means:</strong></p>
+                <ul>
+                    <li><strong>Discretize</strong> = Convert continuous into discrete (separate pieces)</li>
+                    <li>Like turning a movie (continuous) into individual frames (discrete)</li>
+                </ul>
+
+                <h3><i class="fas fa-clock"></i> Step 2: Batch Interval Parameter</h3>
+                <div class="highlight-box">
+                    <p>Batch Interval is the parameter used to decide the size of each batch</p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Batch can be as small as one second to as big as multiple hours</p>
+                </div>
+
+                <h4><i class="fas fa-examples"></i> Examples of Batch Intervals:</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Interval</th>
+                                <th>Use Case</th>
+                                <th>Characteristics</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1 second</strong></td>
+                                <td>High-frequency trading</td>
+                                <td>Very fast, high throughput</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5 seconds</strong></td>
+                                <td>Website monitoring</td>
+                                <td>Balanced approach</td>
+                            </tr>
+                            <tr>
+                                <td><strong>1 minute</strong></td>
+                                <td>Social media analytics</td>
+                                <td>Larger batches, less frequent processing</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Multiple hours</strong></td>
+                                <td>Complex analytics</td>
+                                <td>Heavy analytical workloads</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p><strong>How to choose?</strong></p>
+                <ul>
+                    <li><strong>Fast decisions needed</strong> → Small intervals (1-5 seconds)</li>
+                    <li><strong>Complex analytics</strong> → Larger intervals (minutes/hours)</li>
+                    <li><strong>System capacity</strong> → Start small, increase if needed</li>
+                </ul>
+
+                <h3><i class="fas fa-database"></i> Step 3: RDD Processing</h3>
+                <div class="highlight-box">
+                    <p>Spark treats each batch of data as RDDs and processes them using RDD operations</p>
+                </div>
+
+                <p><strong>What are RDDs?</strong></p>
+                <ul>
+                    <li><strong>RDD</strong> = Resilient Distributed Dataset</li>
+                    <li>Think of it as a smart spreadsheet that can be split across multiple computers</li>
+                    <li>Each micro-batch becomes one RDD</li>
+                </ul>
+
+                <h3><i class="fas fa-arrow-circle-right"></i> Step 4: Return Results</h3>
+                <div class="highlight-box">
+                    <p>Finally, the processed results of the RDD operations are returned as batches</p>
+                </div>
+
+                <p><strong>Output is also in batches:</strong></p>
+                <ul>
+                    <li>Input: Batches of raw data</li>
+                    <li>Processing: RDD operations on each batch</li>
+                    <li>Output: Batches of processed results</li>
+                </ul>
+
+                <h2><i class="fas fa-project-diagram"></i> Complete Flow Diagram</h2>
+
+                <!-- Complete Flow Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Spark Streaming Complete Architecture</div>
+                    <div style="border: 2px solid #667eea; border-radius: 16px; padding: 2rem; margin: 2rem 0; background: #f8f9ff;">
+                        <h4 style="text-align: center; color: #667eea; margin-bottom: 2rem;">
+                            <i class="fas fa-stream"></i> Spark Streaming
+                        </h4>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                            
+                            <!-- Input Data Streams -->
+                            <div style="flex: 1; min-width: 150px;">
+                                <div style="writing-mode: vertical-lr; text-orientation: mixed; background: #e3f2fd; padding: 2rem 1rem; border-radius: 8px; text-align: center; color: #1976d2; font-weight: bold; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                                    Input Data Streams
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div style="font-size: 1.5rem; color: #667eea;">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+
+                            <!-- Receivers -->
+                            <div style="flex: 1; min-width: 120px;">
+                                <div style="background: #fff3e0; padding: 1rem; border-radius: 8px; text-align: center; color: #f57c00; font-weight: bold; margin-bottom: 0.5rem;">
+                                    Receivers
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div style="font-size: 1.5rem; color: #667eea;">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+
+                            <!-- Batches as RDDs -->
+                            <div style="flex: 2; min-width: 200px;">
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <div style="background: #e3f2fd; padding: 0.8rem; border-radius: 6px; text-align: center; color: #1976d2; font-size: 0.9rem;">Batch 1 (RDD)</div>
+                                    <div style="background: #e3f2fd; padding: 0.8rem; border-radius: 6px; text-align: center; color: #1976d2; font-size: 0.9rem;">Batch 2 (RDD)</div>
+                                    <div style="background: #e3f2fd; padding: 0.8rem; border-radius: 6px; text-align: center; color: #1976d2; font-size: 0.9rem;">Batch 3 (RDD)</div>
+                                </div>
+                                <div style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem; color: #1976d2; font-weight: bold;">
+                                    Batches of input data as RDDs
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div style="font-size: 1.5rem; color: #667eea;">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+
+                            <!-- Spark Engine -->
+                            <div style="flex: 1; min-width: 150px;">
+                                <div style="background: #f3e5f5; padding: 2rem 1rem; border-radius: 8px; text-align: center; color: #7b1fa2; font-weight: bold; min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                                    Spark Engine
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div style="font-size: 1.5rem; color: #667eea;">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+
+                            <!-- Output -->
+                            <div style="flex: 1; min-width: 150px;">
+                                <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px; text-align: center; color: #388e3c; font-weight: bold;">
+                                    Batches of output data sent
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Continuous streams of data get discretized into batches. Computations happen on each batch and output is also in the form of batches. Series of batches (RDDs) are typically called as Discretized Streams (DStreams).</p>
+                </div>
+
+                <h2><i class="fas fa-stream"></i> DStreams - The Fundamental Concept</h2>
+
+                <div class="highlight-box">
+                    <p>Discretized Stream (DStream) is defined as the fundamental abstraction available from Spark streaming</p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>It is the data received from the source as continuous streams</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What is a DStream?</h3>
+
+                <p><strong>Full Name:</strong> Discretized Stream</p>
+                <ul>
+                    <li><strong>Discretized</strong> = Broken into discrete pieces</li>
+                    <li><strong>Stream</strong> = Continuous flow of data</li>
+                </ul>
+
+                <p><strong>Simple Definition:</strong></p>
+                <ul>
+                    <li>A DStream is a <strong>series of RDDs</strong> over time</li>
+                    <li>Each RDD represents data from a specific time interval</li>
+                </ul>
+
+                <!-- DStream Timeline Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">DStream as Series of RDDs Over Time</div>
+                    <div style="display: flex; align-items: center; gap: 1rem; margin: 2rem 0; justify-content: center; flex-wrap: wrap;">
+                        
+                        <div style="background: #e3f2fd; padding: 1rem; border-radius: 8px; text-align: center; color: #1976d2; font-weight: bold;">
+                            DStream
+                        </div>
+
+                        <div style="font-size: 1.5rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div style="background: #fff3e0; padding: 1rem; border-radius: 8px; text-align: center; min-width: 120px;">
+                            <div style="color: #f57c00; font-weight: bold; margin-bottom: 0.5rem;">Data from time 0 to 1</div>
+                            <div style="font-size: 0.8rem; color: #ff8f00;">RDD at time 1</div>
+                        </div>
+
+                        <div style="font-size: 1.5rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div style="background: #f3e5f5; padding: 1rem; border-radius: 8px; text-align: center; min-width: 120px;">
+                            <div style="color: #7b1fa2; font-weight: bold; margin-bottom: 0.5rem;">Data from time 1 to 2</div>
+                            <div style="font-size: 0.8rem; color: #8e24aa;">RDD at time 2</div>
+                        </div>
+
+                        <div style="font-size: 1.5rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px; text-align: center; min-width: 120px;">
+                            <div style="color: #388e3c; font-weight: bold; margin-bottom: 0.5rem;">Data from time 2 to 3</div>
+                            <div style="font-size: 0.8rem; color: #43a047;">RDD at time 3</div>
+                        </div>
+
+                        <div style="font-size: 1.5rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div style="background: #fce4ec; padding: 1rem; border-radius: 8px; text-align: center; color: #c2185b; font-weight: bold;">
+                            ...
+                        </div>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-example"></i> Real Example:</h3>
+                <div class="code-block">
+<pre>Twitter DStream:
+Time 0-1s: RDD[tweet1, tweet2, tweet3]
+Time 1-2s: RDD[tweet4, tweet5]  
+Time 2-3s: RDD[tweet6, tweet7, tweet8]</pre>
+                </div>
+
+                <h3><i class="fas fa-key"></i> Key DStream Properties:</h3>
+
+                <div class="highlight-box">
+                    <p>DStream can be represented as a series of RDDs where each RDD is the data collected in a defined time interval</p>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h4>1. Series of RDDs</h4>
+                        <ul>
+                            <li>Each time interval = one RDD</li>
+                            <li>DStream = collection of these RDDs over time</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <h4>2. Two ways to create DStreams</h4>
+                        <ul>
+                            <li><strong>From input sources:</strong> Kafka, files, sockets</li>
+                            <li><strong>From transformations:</strong> Apply operations to existing DStreams</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <h4>3. Operations translate to RDD operations</h4>
+                        <ul>
+                            <li>When you do <span class="inline-code">dstream.map(func)</span>, it becomes <span class="inline-code">rdd.map(func)</span> for each RDD</li>
+                            <li>All your familiar RDD operations work on DStreams!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <p>DStreams can be created by either applying high-level operations on other Dstreams or by using input data streams from the source</p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>All operations that are applied on a DStream get translated into operations on the underlying RDDs</p>
+                </div>
+
+                <h2><i class="fas fa-satellite-dish"></i> Receivers - The Data Collectors</h2>
+
+                <div class="highlight-box">
+                    <p>Spark Streaming launches a Receiver for each input data source</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What are Receivers?</h3>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong><br>
+                    Think of receivers as <strong>dedicated mail collectors</strong></p>
+                    <ul>
+                        <li>Each collector is assigned to one mailbox (data source)</li>
+                        <li>They continuously collect mail (data) and organize it</li>
+                    </ul>
+                </div>
+
+                <h3><i class="fas fa-cogs"></i> How Receivers Work:</h3>
+
+                <div class="highlight-box">
+                    <p>Receivers are the tasks running in the specific application executors</p>
+                </div>
+
+                <h4><i class="fas fa-one"></i> 1. One Receiver per Data Source:</h4>
+                <div class="code-block">
+<pre>Kafka source → Receiver 1
+File source → Receiver 2  
+Socket source → Receiver 3</pre>
+                </div>
+
+                <h4><i class="fas fa-tasks"></i> 2. Receivers are Tasks:</h4>
+                <ul>
+                    <li>Run on Spark executors (worker machines)</li>
+                    <li>Dedicated threads that do nothing but collect data</li>
+                </ul>
+
+                <h4><i class="fas fa-save"></i> 3. Data Storage:</h4>
+                <div class="highlight-box">
+                    <p>Receivers collect the data from input data source and store it as RDD</p>
+                </div>
+
+                <div class="highlight-box">
+                    <p>Receivers replicate these RDDs for fault tolerance. Spark Streaming provides the way of managing lineage of RDDs which can be used to recompute in case of failures</p>
+                </div>
+
+                <ul>
+                    <li>Collect data and store as RDDs</li>
+                    <li><strong>Replicate for fault tolerance</strong> (make copies for backup)</li>
+                </ul>
+
+                <h4><i class="fas fa-parallel"></i> 4. Parallel Processing:</h4>
+                <div class="highlight-box">
+                    <p>For an application to receive data in parallel from various streams, multiple input DStreams can be created. This requires sufficient cores for processing the data received and to run the receivers.</p>
+                </div>
+
+                <ul>
+                    <li>Multiple receivers can work simultaneously</li>
+                    <li>Requires sufficient CPU cores for both receiving and processing</li>
+                </ul>
+
+                <h3><i class="fas fa-exclamation-triangle"></i> Important Note about Cores:</h3>
+                <div class="code-block">
+<pre>If you have 4 CPU cores:
+- 2 cores for receivers (collecting data)
+- 2 cores for processing (analyzing data)</pre>
+                </div>
+
+                <p><strong>Rule of thumb:</strong> Always have more cores than receivers!</p>
+
+                <h2><i class="fas fa-tools"></i> Two APIs Available</h2>
+
+                <div class="highlight-box important">
+                    <p>Note: PySpark streaming libraries provide two ways of performing stream processing. Discretized Streams (DStream) and Structured Streaming. In this course, we will explore both of the APIs</p>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>API</th>
+                                <th>Level</th>
+                                <th>Based On</th>
+                                <th>Best For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>DStreams</strong></td>
+                                <td>Lower-level</td>
+                                <td>RDD-based</td>
+                                <td>More control, complex operations</td>
+                            </tr>
+                            <tr style="background-color: #e8f5e8;">
+                                <td><strong>Structured Streaming</strong></td>
+                                <td>Higher-level</td>
+                                <td>DataFrame-based</td>
+                                <td>Easier to use, SQL-like operations</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2><i class="fas fa-star"></i> Real-World Example to Tie It All Together</h2>
+
+                <div class="highlight-box example">
+                    <h4><i class="fab fa-twitter"></i> Scenario: Real-time Twitter Sentiment Analysis</h4>
+                    
+                    <h5><i class="fas fa-download"></i> Step 1: Data Source</h5>
+                    <p>Twitter API sends continuous stream of tweets</p>
+
+                    <h5><i class="fas fa-satellite-dish"></i> Step 2: Receiver</h5>
+                    <p>Spark launches a receiver to collect tweets<br>
+                    Receiver stores tweets as RDDs every 5 seconds</p>
+
+                    <h5><i class="fas fa-cubes"></i> Step 3: Micro-batches</h5>
+                    <div class="code-block">
+<pre>Batch 1 (0-5s): ["I love pizza!", "Great weather today", "Traffic is bad"]
+Batch 2 (5-10s): ["Happy Monday!", "Need coffee", "Late for meeting"]</pre>
+                    </div>
+
+                    <h5><i class="fas fa-stream"></i> Step 4: DStream Processing</h5>
+                    <div class="code-block">
+<pre># Each batch becomes an RDD
+# Apply sentiment analysis to each batch
+tweets_dstream.map(analyze_sentiment).filter(lambda x: x['sentiment'] > 0.5)</pre>
+                    </div>
+
+                    <h5><i class="fas fa-upload"></i> Step 5: Output</h5>
+                    <div class="code-block">
+<pre>Batch 1 results: [positive_tweet1, positive_tweet2]
+Batch 2 results: [positive_tweet3]</pre>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>Micro-batch Processing is like:</strong></p>
+                    <ul>
+                        <li><strong>A smart conveyor belt</strong> that groups items before processing</li>
+                        <li><strong>Buffet service</strong> that serves small groups instead of individuals or huge crowds</li>
+                        <li><strong>Assembly line</strong> that processes small batches efficiently</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>DStreams are like:</strong></p>
+                    <ul>
+                        <li><strong>A series of photo snapshots</strong> of a moving scene</li>
+                        <li>Each snapshot (RDD) captures data from a specific moment</li>
+                        <li>The series of snapshots shows the complete story over time</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <p><strong>Receivers are like:</strong></p>
+                    <ul>
+                        <li><strong>Dedicated collectors</strong> at each data source</li>
+                        <li><strong>Mail carriers</strong> who pick up data regularly and deliver it for processing</li>
+                        <li><strong>Sentries</strong> that never sleep, always collecting new data</li>
+                    </ul>
+                </div>
+
+                <p><strong>The beauty is that you can use all your existing Spark/RDD knowledge on streaming data!</strong></p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="sources-and-sinks.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Next: Sources and Sinks
+                    </a>
+                    <a href="features.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Features
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Core Concepts</h4>
+                    <ul>
+                        <li>Micro-batch Processing</li>
+                        <li>DStreams (Discretized Streams)</li>
+                        <li>RDD Operations</li>
+                        <li>Batch Intervals</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Components</h4>
+                    <ul>
+                        <li>Receivers</li>
+                        <li>Spark Engine</li>
+                        <li>Data Sources</li>
+                        <li>Output Sinks</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

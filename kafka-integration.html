@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafka Integration - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+                <li><a href="stream-applications.html" class="nav-link">Stream Apps</a></li>
+                <li><a href="structured-streaming.html" class="nav-link">Structured Streaming</a></li>
+                <li><a href="kafka-integration.html" class="nav-link active">Kafka Integration</a></li>
+                <li><a href="window-operations.html" class="nav-link">Window Operations</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">Kafka Integration</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-rocket"></i>
+                    Apache Kafka & PySpark Integration
+                </h1>
+                <p class="page-description">
+                    Learn how to integrate PySpark Streaming with Apache Kafka for real-time data processing, including setup, configuration, and practical examples.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-fire"></i> Apache Kafka - The Real-Time Data Highway</h2>
+
+                <div class="highlight-box">
+                    <p>Popular real-time data stream storage component. Provides complete solution to collect, store and consume any number of logs from different machines/applications. Supports high throughput where millions of logs can be read/written in a short time. Kafka follows distributed architecture with high scalability and fault-tolerance.</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What is Apache Kafka?</h3>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong><br>
+                    Think of Kafka as a <strong>super-fast postal service</strong> for data:</p>
+                    <ul>
+                        <li><strong>Producers</strong> = People sending letters (data)</li>
+                        <li><strong>Message Broker</strong> = Post office (Kafka)</li>
+                        <li><strong>Topics</strong> = Different mailboxes (categories)</li>
+                        <li><strong>Consumers</strong> = People receiving letters (applications)</li>
+                    </ul>
+                </div>
+
+                <p><strong>Technical Definition:</strong></p>
+                <ul>
+                    <li><strong>Popular real-time data stream storage component</strong></li>
+                    <li>Like a <strong>high-speed data pipeline</strong> that can handle millions of messages</li>
+                </ul>
+
+                <h2><i class="fas fa-building"></i> Why Do We Need Kafka?</h2>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h4>Complete Solution</h4>
+                        <ul>
+                            <li><strong>Collect</strong> data from different sources</li>
+                            <li><strong>Store</strong> data reliably</li>
+                            <li><strong>Distribute</strong> data to consumers</li>
+                            <li>One system does it all!</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <h4>High Throughput</h4>
+                        <ul>
+                            <li><strong>Millions of logs</strong> can be read/written in short time</li>
+                            <li>Like having a <strong>super-highway</strong> instead of small roads</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </div>
+                        <h4>Distributed Architecture</h4>
+                        <ul>
+                            <li><strong>High scalability</strong> - can grow with your needs</li>
+                            <li><strong>Fault-tolerance</strong> - if one part fails, others keep working</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4>Real-time Processing</h4>
+                        <ul>
+                            <li>Data flows <strong>immediately</strong> from producers to consumers</li>
+                            <li>No waiting for batch processing!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-sync-alt"></i> Kafka Data Flow - Step by Step</h2>
+
+                <!-- Kafka Architecture Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Kafka Data Flow Architecture</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin: 2rem 0; flex-wrap: wrap;">
+                        
+                        <!-- Producer -->
+                        <div style="flex: 1; min-width: 200px; background: #e3f2fd; padding: 2rem; border-radius: 16px; text-align: center; border-left: 6px solid #2196f3;">
+                            <i class="fas fa-paper-plane" style="font-size: 3rem; color: #1976d2; margin-bottom: 1rem;"></i>
+                            <h4 style="color: #1976d2; margin-bottom: 1rem;">Producer</h4>
+                            <p style="color: #1976d2; font-size: 0.9rem;">Publish messages</p>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Message Broker -->
+                        <div style="flex: 2; min-width: 300px; background: #f3e5f5; padding: 2rem; border-radius: 16px; text-align: center; border: 4px solid #9c27b0;">
+                            <i class="fas fa-server" style="font-size: 3rem; color: #7b1fa2; margin-bottom: 1rem;"></i>
+                            <h4 style="color: #7b1fa2; margin-bottom: 1rem;">Message Broker</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div style="background: white; padding: 0.8rem; border-radius: 8px; color: #7b1fa2; font-weight: bold;">Topic 1</div>
+                                <div style="background: white; padding: 0.8rem; border-radius: 8px; color: #7b1fa2; font-weight: bold;">Topic 2</div>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <!-- Consumer -->
+                        <div style="flex: 1; min-width: 200px; background: #e8f5e8; padding: 2rem; border-radius: 16px; text-align: center; border-left: 6px solid #4caf50;">
+                            <i class="fas fa-download" style="font-size: 3rem; color: #388e3c; margin-bottom: 1rem;"></i>
+                            <h4 style="color: #388e3c; margin-bottom: 1rem;">Consumer</h4>
+                            <div style="font-size: 0.9rem; color: #388e3c;">
+                                <div>subscribe</div>
+                                <div style="margin-top: 0.5rem;">Consume messages</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-paper-plane"></i> Step 1: Producer Publishes Messages</h3>
+
+                <p><strong>What is a Producer?</strong></p>
+                <ul>
+                    <li>Any <strong>application or system</strong> that sends data to Kafka</li>
+                    <li>Like a <strong>news reporter</strong> sending stories to a newspaper</li>
+                </ul>
+
+                <p><strong>Examples of Producers:</strong></p>
+                <ul>
+                    <li><strong>Web servers</strong> sending click logs</li>
+                    <li><strong>IoT sensors</strong> sending temperature readings</li>
+                    <li><strong>Mobile apps</strong> sending user events</li>
+                    <li><strong>Database</strong> sending change events</li>
+                </ul>
+
+                <div class="code-block">
+<pre>from kafka import KafkaProducer
+import json
+
+# Create a producer
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    value_serializer=lambda x: json.dumps(x).encode('utf-8')
+)
+
+# Send a message
+message = {
+    "user_id": "123",
+    "action": "click",
+    "timestamp": "2024-01-01 10:00:00"
+}
+
+producer.send('user-events', message)</pre>
+                </div>
+
+                <h3><i class="fas fa-server"></i> Step 2: Message Broker (Kafka Cluster)</h3>
+
+                <p><strong>What is a Message Broker?</strong></p>
+                <ul>
+                    <li>The <strong>central hub</strong> that receives and stores messages</li>
+                    <li>Like a <strong>smart post office</strong> that sorts and delivers mail</li>
+                    <li>Can have <strong>multiple servers</strong> working together (cluster)</li>
+                </ul>
+
+                <p><strong>Key Components:</strong></p>
+                <ul>
+                    <li><strong>Brokers</strong> = Individual Kafka servers</li>
+                    <li><strong>Cluster</strong> = Group of brokers working together</li>
+                    <li><strong>Partitions</strong> = How data is split across brokers</li>
+                </ul>
+
+                <h3><i class="fas fa-folder"></i> Step 3: Messages Organized into Topics</h3>
+
+                <p><strong>What is a Topic?</strong></p>
+                <ul>
+                    <li>A <strong>category or channel</strong> for messages</li>
+                    <li>Like <strong>different newspaper sections</strong> (sports, news, weather)</li>
+                    <li>Messages with <strong>similar purpose</strong> go to same topic</li>
+                </ul>
+
+                <p><strong>Topic Examples:</strong></p>
+                <ul>
+                    <li><span class="inline-code">user-clicks</span> - All website click events</li>
+                    <li><span class="inline-code">sensor-data</span> - All IoT sensor readings</li>
+                    <li><span class="inline-code">payment-transactions</span> - All payment events</li>
+                    <li><span class="inline-code">error-logs</span> - All application errors</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Visual Example:</strong></p>
+                    <div class="code-block">
+<pre>Topic: user-events
+├── Message 1: {"user": "John", "action": "login"}
+├── Message 2: {"user": "Jane", "action": "purchase"}  
+└── Message 3: {"user": "Bob", "action": "logout"}
+
+Topic: sensor-data  
+├── Message 1: {"sensor": "S1", "temp": 25.5}
+├── Message 2: {"sensor": "S2", "temp": 26.1}
+└── Message 3: {"sensor": "S1", "temp": 25.8}</pre>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-download"></i> Step 4: Consumers Subscribe and Process</h3>
+
+                <p><strong>What is a Consumer?</strong></p>
+                <ul>
+                    <li><strong>Applications</strong> that read messages from topics</li>
+                    <li>Like <strong>newspaper readers</strong> who subscribe to specific sections</li>
+                    <li>Can process messages in <strong>real-time</strong></li>
+                </ul>
+
+                <p><strong>Examples of Consumers:</strong></p>
+                <ul>
+                    <li><strong>Analytics system</strong> reading click data</li>
+                    <li><strong>Alert system</strong> reading error logs</li>
+                    <li><strong>PySpark Streaming</strong> reading sensor data</li>
+                    <li><strong>Machine learning</strong> system reading events</li>
+                </ul>
+
+                <div class="code-block">
+<pre>from kafka import KafkaConsumer
+import json
+
+# Create a consumer
+consumer = KafkaConsumer(
+    'user-events',  # Topic name
+    bootstrap_servers=['localhost:9092'],
+    value_deserializer=lambda m: json.loads(m.decode('utf-8'))
+)
+
+# Process messages
+for message in consumer:
+    event = message.value
+    print(f"User {event['user_id']} did {event['action']}")</pre>
+                </div>
+
+                <h2><i class="fas fa-link"></i> PySpark + Kafka Integration</h2>
+
+                <p>Now let's see how PySpark Streaming connects with Kafka for real-time processing!</p>
+
+                <div class="highlight-box">
+                    <p>pyspark.sql.streaming library allows to create a structured streaming DataFrame from a Kafka topic.</p>
+                </div>
+
+                <h3><i class="fas fa-cog"></i> Step 1: Create SparkSession</h3>
+
+                <div class="code-block">
+<pre>from pyspark.sql import SparkSession
+
+# Create a SparkSession
+spark = SparkSession.builder.appName("Kafka-Consumer-Demo").getOrCreate()
+spark.sparkContext.setLogLevel("ERROR")</pre>
+                </div>
+
+                <p><strong>Why set log level to "ERROR"?</strong></p>
+                <ul>
+                    <li><strong>Reduces noise</strong> in console output</li>
+                    <li>Only shows <strong>important error messages</strong></li>
+                    <li>Makes it easier to see your <strong>actual results</strong></li>
+                    <li>Like turning down background music to hear conversation better</li>
+                </ul>
+
+                <h3><i class="fas fa-stream"></i> Step 2: Create Streaming DataFrame from Kafka</h3>
+
+                <div class="code-block">
+<pre># Read messages from Kafka using Structured Streaming
+kafka_stream_df = spark.readStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092,localhost:9093") \
+    .option("subscribe", "SensorDataTopic") \
+    .load()</pre>
+                </div>
+
+                <p><strong>Let me explain each part:</strong></p>
+
+                <h4><i class="fas fa-chart-bar"></i> .format("kafka"):</h4>
+                <ul>
+                    <li>Tells Spark: <strong>"This is Kafka data"</strong></li>
+                    <li>Spark knows how to handle Kafka's special format</li>
+                </ul>
+
+                <h4><i class="fas fa-server"></i> kafka.bootstrap.servers:</h4>
+                <ul>
+                    <li><strong>List of Kafka brokers</strong> to connect to</li>
+                    <li><span class="inline-code">localhost:9092,localhost:9093</span> = Two Kafka servers</li>
+                    <li>Like having <strong>multiple phone numbers</strong> to call the same service</li>
+                </ul>
+
+                <h4><i class="fas fa-folder"></i> subscribe:</h4>
+                <ul>
+                    <li><strong>Topic name</strong> to read from</li>
+                    <li><span class="inline-code">"SensorDataTopic"</span> = Our sensor data channel</li>
+                    <li>Like <strong>tuning to a specific radio station</strong></li>
+                </ul>
+
+                <h4><i class="fas fa-play"></i> .load():</h4>
+                <ul>
+                    <li><strong>Start reading</strong> from Kafka</li>
+                    <li>Creates the streaming DataFrame</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p><strong>What does the raw Kafka DataFrame look like?</strong></p>
+                    <div class="code-block">
+<pre>+----+--------------------+-----+---------+------+--------------------+-------------+
+| key|               value|topic|partition|offset|           timestamp|timestampType|
++----+--------------------+-----+---------+------+--------------------+-------------+
+|null|[53 30 30 31 2C 4D...]|SensorDataTopic|        0|     0|2024-01-01 10:00:...|            0|</pre>
+                    </div>
+                </div>
+
+                <p><strong>Columns explained:</strong></p>
+                <ul>
+                    <li><strong>key:</strong> Message key (usually null for sensor data)</li>
+                    <li><strong>value:</strong> <strong>Actual message content</strong> (in binary format)</li>
+                    <li><strong>topic:</strong> Which topic this came from</li>
+                    <li><strong>partition:</strong> Which partition within the topic</li>
+                    <li><strong>offset:</strong> Position of this message in partition</li>
+                    <li><strong>timestamp:</strong> When message was produced</li>
+                </ul>
+
+                <h3><i class="fas fa-font"></i> Step 3: Convert Binary to String</h3>
+
+                <div class="code-block">
+<pre># Extract the value from Kafka messages
+kafka_stream_df = kafka_stream_df.selectExpr("CAST(key AS STRING)", "CAST(value AS STRING)")</pre>
+                </div>
+
+                <p><strong>Why do we need this conversion?</strong></p>
+
+                <div class="highlight-box important">
+                    <p><strong>The Problem:</strong></p>
+                    <ul>
+                        <li>Kafka stores data in <strong>binary format</strong> (bytes)</li>
+                        <li>Looks like: <span class="inline-code">[53 30 30 31 2C 4D...]</span></li>
+                        <li>We need <strong>readable text</strong>: <span class="inline-code">"S001,M001,25.5,100,1500,0"</span></li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>The Solution:</strong></p>
+                    <ul>
+                        <li><span class="inline-code">CAST(value AS STRING)</span> converts bytes to text</li>
+                        <li><span class="inline-code">selectExpr()</span> lets us write <strong>SQL-like expressions</strong></li>
+                    </ul>
+                </div>
+
+                <p><strong>After conversion:</strong></p>
+                <div class="code-block">
+<pre>+----+--------------------+
+| key|               value|
++----+--------------------+
+|null|S001,M001,25.5,100,1500,0|
+|null|S002,M001,28.2,105,1520,1|
+|null|S003,M002,32.1,98,1480,1|
++----+--------------------+</pre>
+                </div>
+
+                <p>Much better! Now we can see the <strong>actual sensor data</strong>!</p>
+
+                <h3><i class="fas fa-search"></i> Step 4: Parse and Process Data</h3>
+
+                <p>The original example had an issue - let me show you the corrected version that properly parses CSV data:</p>
+
+                <div class="code-block">
+<pre>from pyspark.sql.functions import split, col
+
+# Parse the CSV value into structured columns
+parsed_df = kafka_stream_df.select(
+    split(col("value"), ",").alias("data")
+).select(
+    col("data")[0].alias("SensorID"),
+    col("data")[1].alias("MachineID"),
+    col("data")[2].cast("double").alias("Temperature"),
+    col("data")[3].cast("int").alias("Pressure"),
+    col("data")[4].cast("int").alias("Speed"),
+    col("data")[5].cast("short").alias("VibrationSignal")
+)
+
+# Now create the temp view and run SQL
+parsed_df.createOrReplaceTempView("SensorData")
+result = spark.sql("""
+    SELECT MachineID, count(*) as vibration_count
+    FROM SensorData 
+    WHERE VibrationSignal = 1 
+    GROUP BY MachineID 
+    HAVING count(*) > 5
+""")</pre>
+                </div>
+
+                <p><strong>What this query does:</strong></p>
+                <ol>
+                    <li><strong>Filter</strong> records where <span class="inline-code">VibrationSignal = 1</span> (machine is vibrating)</li>
+                    <li><strong>Group</strong> by <span class="inline-code">MachineID</span> (count per machine)</li>
+                    <li><strong>Keep</strong> only machines with more than 5 vibration events</li>
+                    <li><strong>Select</strong> MachineID and count for output</li>
+                </ol>
+
+                <p><strong>Business Logic:</strong></p>
+                <ul>
+                    <li><strong>Identifies problematic machines</strong> that vibrate frequently</li>
+                    <li><strong>Early warning system</strong> for potential failures</li>
+                    <li><strong>Helps schedule maintenance</strong> before breakdown</li>
+                </ul>
+
+                <h3><i class="fas fa-tv"></i> Step 5: Display Results</h3>
+
+                <div class="code-block">
+<pre># Output the results to the console
+query = result.writeStream \
+    .outputMode("complete") \  # Use complete for aggregations
+    .format("console") \
+    .start()
+
+query.awaitTermination()</pre>
+                </div>
+
+                <p><strong>Why "complete" mode?</strong></p>
+                <ul>
+                    <li><strong>Aggregations update over time</strong> (counts change)</li>
+                    <li>Need to see <strong>all current results</strong>, not just new ones</li>
+                    <li>Shows complete list of problematic machines</li>
+                </ul>
+
+                <h2><i class="fas fa-rocket"></i> Complete Demo - Step by Step Execution</h2>
+
+                <h3><i class="fas fa-folder-plus"></i> Step 1: Create Kafka Topic</h3>
+                <div class="code-block">
+<pre>bin/kafka-topics.sh --create \
+    --topic SensorDataTopic \
+    --bootstrap-server localhost:9092,localhost:9093 \
+    --partitions 3 \
+    --replication-factor 2</pre>
+                </div>
+
+                <p><strong>What this does:</strong></p>
+                <ul>
+                    <li><strong>Creates</strong> a new topic called <span class="inline-code">SensorDataTopic</span></li>
+                    <li><strong>3 partitions</strong> for parallel processing</li>
+                    <li><strong>Replication factor 2</strong> for fault tolerance</li>
+                </ul>
+
+                <h3><i class="fas fa-paper-plane"></i> Step 2: Start Producer (Window 1)</h3>
+                <div class="code-block">
+<pre>bin/kafka-console-producer.sh \
+    --bootstrap-server localhost:9092,localhost:9093 \
+    --topic SensorDataTopic \
+    --property "parse.key=true" \
+    --property "key.separator=:"</pre>
+                </div>
+
+                <p><strong>Then type sensor data:</strong></p>
+                <div class="code-block">
+<pre>sensor1:S001,M001,25.5,100,1500,0
+sensor2:S002,M001,28.2,105,1520,1  
+sensor3:S003,M002,32.1,98,1480,1
+sensor4:S004,M001,27.8,102,1510,1
+sensor5:S005,M001,29.1,106,1525,1
+sensor6:S006,M001,30.2,108,1530,1
+sensor7:S007,M001,31.5,110,1535,1
+sensor8:S008,M001,32.8,112,1540,1</pre>
+                </div>
+
+                <h3><i class="fas fa-play"></i> Step 3: Start PySpark Application (Window 2)</h3>
+                <div class="code-block">
+<pre>spark-submit \
+    --master local[2] \
+    --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.3.2 \
+    KafkaStreamsDemo.py</pre>
+                </div>
+
+                <p><strong>Important parameters:</strong></p>
+                <ul>
+                    <li><span class="inline-code">--master local[2]</span> = Run locally with 2 CPU cores</li>
+                    <li><span class="inline-code">--packages</span> = <strong>Download Kafka connector</strong> automatically</li>
+                    <li><span class="inline-code">KafkaStreamsDemo.py</span> = Your Python file</li>
+                </ul>
+
+                <h3><i class="fas fa-chart-bar"></i> Step 4: Observe Real-time Output</h3>
+
+                <p>As you type data in the producer window, you'll see output like:</p>
+
+                <div class="code-block">
+<pre>-------------------------------------------
+Batch: 1
+-------------------------------------------
++---------+---------------+
+| MachineID|vibration_count|
++---------+---------------+
+
+-------------------------------------------
+Batch: 2  
+-------------------------------------------
++---------+---------------+
+| MachineID|vibration_count|
++---------+---------------+
+
+-------------------------------------------
+Batch: 3
+-------------------------------------------
++---------+---------------+
+| MachineID|vibration_count|
++---------+---------------+
+|     M001|              6|
++---------+---------------+</pre>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>🎉 Success!</strong> Machine M001 has 6 vibration events (> 5), so it appears in results!</p>
+                </div>
+
+                <h2><i class="fas fa-magic"></i> Understanding the Magic</h2>
+
+                <h3><i class="fas fa-bolt"></i> Real-time Flow:</h3>
+                <div class="code-block">
+<pre>Producer Types Data → Kafka Topic → PySpark Reads → Processes → Shows Results</pre>
+                </div>
+
+                <h3><i class="fas fa-clock"></i> Timeline:</h3>
+                <div class="code-block">
+<pre>10:00:01 - Producer sends: S001,M001,25.5,100,1500,0
+10:00:02 - PySpark receives and processes immediately  
+10:00:03 - Results update in console
+10:00:04 - Producer sends more data...</pre>
+                </div>
+
+                <h3><i class="fas fa-sync-alt"></i> Continuous Processing:</h3>
+                <ul>
+                    <li><strong>No batch jobs</strong> to schedule</li>
+                    <li><strong>No delays</strong> - processes as data arrives</li>
+                    <li><strong>Always up-to-date</strong> results</li>
+                    <li><strong>Scalable</strong> to millions of messages</li>
+                </ul>
+
+                <h2><i class="fas fa-star"></i> Real-World Complete Example</h2>
+
+                <div class="highlight-box example">
+                    <h4><i class="fas fa-shopping-cart"></i> Scenario: E-commerce Real-time Analytics</h4>
+
+                    <h5><i class="fas fa-paper-plane"></i> Producers (Data Sources):</h5>
+                    <div class="code-block">
+<pre>Web Server → Kafka Topic: "user-clicks"
+Payment Service → Kafka Topic: "transactions"  
+Inventory Service → Kafka Topic: "stock-updates"
+Mobile App → Kafka Topic: "mobile-events"</pre>
+                    </div>
+
+                    <h5><i class="fas fa-server"></i> Kafka Broker:</h5>
+                    <div class="code-block">
+<pre>Kafka Cluster
+├── Topic: user-clicks (partitioned across 3 brokers)
+├── Topic: transactions (partitioned across 3 brokers)
+├── Topic: stock-updates (partitioned across 2 brokers)
+└── Topic: mobile-events (partitioned across 2 brokers)</pre>
+                    </div>
+
+                    <h5><i class="fas fa-download"></i> Consumers (Data Processors):</h5>
+                    <div class="code-block">
+<pre>Real-time Analytics → Subscribes to "user-clicks"
+Fraud Detection → Subscribes to "transactions"
+Inventory Management → Subscribes to "stock-updates"
+Recommendation Engine → Subscribes to all topics</pre>
+                    </div>
+
+                    <h5><i class="fas fa-clock"></i> Timeline:</h5>
+                    <div class="code-block">
+<pre>10:00:01 - User clicks "Add to Cart" → Web Server → Kafka → Analytics
+10:00:02 - User makes payment → Payment Service → Kafka → Fraud Detection  
+10:00:03 - Stock decreases → Inventory Service → Kafka → Inventory Management
+10:00:04 - Mobile app opens → Mobile App → Kafka → Recommendation Engine</pre>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-trophy"></i> Key Benefits of This Integration</h2>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4>Real-time Processing</h4>
+                        <ul>
+                            <li><strong>Immediate alerts</strong> when machines show problems</li>
+                            <li><strong>No waiting</strong> for batch processing</li>
+                            <li><strong>Live dashboard</strong> updates</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </div>
+                        <h4>Scalability</h4>
+                        <ul>
+                            <li><strong>Add more Kafka partitions</strong> for higher throughput</li>
+                            <li><strong>Add more Spark executors</strong> for more processing power</li>
+                            <li><strong>Handles millions</strong> of sensor readings per second</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4>Reliability</h4>
+                        <ul>
+                            <li><strong>Kafka replication</strong> ensures no data loss</li>
+                            <li><strong>Spark fault tolerance</strong> recovers from failures</li>
+                            <li><strong>Exactly-once processing</strong> guarantees</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h4>Flexibility</h4>
+                        <ul>
+                            <li><strong>Easy to modify</strong> SQL queries for different analytics</li>
+                            <li><strong>Multiple consumers</strong> can process same data differently</li>
+                            <li><strong>Rich ecosystem</strong> of connectors and tools</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>This integration is like having a smart factory monitoring system:</strong></p>
+                    
+                    <h4><i class="fas fa-satellite-dish"></i> Kafka = Smart Communication System:</h4>
+                    <ul>
+                        <li><strong>Collects</strong> sensor data from all machines</li>
+                        <li><strong>Stores</strong> it reliably in organized topics</li>
+                        <li><strong>Delivers</strong> to multiple processing systems</li>
+                    </ul>
+
+                    <h4><i class="fas fa-brain"></i> PySpark Streaming = Smart Analytics Brain:</h4>
+                    <ul>
+                        <li><strong>Reads</strong> data from Kafka in real-time</li>
+                        <li><strong>Analyzes</strong> patterns and problems instantly</li>
+                        <li><strong>Alerts</strong> when machines need attention</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>The Complete Flow:</strong></p>
+                    <ol>
+                        <li><strong>Sensors</strong> send data to Kafka</li>
+                        <li><strong>Kafka</strong> organizes and stores data</li>
+                        <li><strong>PySpark</strong> reads and analyzes immediately</li>
+                        <li><strong>Results</strong> appear in real-time</li>
+                        <li><strong>Actions</strong> can be taken immediately</li>
+                    </ol>
+                </div>
+
+                <div class="highlight-box">
+                    <p><strong>Why This is Powerful:</strong></p>
+                    <ul>
+                        <li><strong>Prevent equipment failures</strong> before they happen</li>
+                        <li><strong>Save money</strong> on maintenance and downtime</li>
+                        <li><strong>Improve efficiency</strong> with real-time insights</li>
+                        <li><strong>Scale to any size</strong> operation</li>
+                    </ul>
+                </div>
+
+                <p>Think of it as having a <strong>super-smart assistant</strong> that never sleeps, watches all your equipment 24/7, and immediately tells you when something needs attention!</p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="window-operations.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Next: Window Operations
+                    </a>
+                    <a href="structured-streaming.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Structured Streaming
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Kafka Integration</h4>
+                    <ul>
+                        <li>Apache Kafka Basics</li>
+                        <li>Producer-Consumer Model</li>
+                        <li>Topics and Partitions</li>
+                        <li>Real-time Processing</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>PySpark + Kafka</h4>
+                    <ul>
+                        <li>Streaming DataFrames</li>
+                        <li>Binary to String Conversion</li>
+                        <li>CSV Data Parsing</li>
+                        <li>Complete Demo Setup</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>

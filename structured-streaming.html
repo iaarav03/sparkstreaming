@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structured Streaming APIs - Complete Guide</title>
+    <link rel="stylesheet" href="pyspark-streaming-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-stream"></i>
+                <span>PySpark Streaming Guide</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="pyspark-streaming.html" class="nav-link">Home</a></li>
+                <li><a href="why-pyspark-streaming.html" class="nav-link">Why PySpark?</a></li>
+                <li><a href="what-is-pyspark-streaming.html" class="nav-link">What is PySpark?</a></li>
+                <li><a href="features.html" class="nav-link">Features</a></li>
+                <li><a href="micro-batch-processing.html" class="nav-link">Micro-batch</a></li>
+                <li><a href="sources-and-sinks.html" class="nav-link">Sources & Sinks</a></li>
+                <li><a href="stream-applications.html" class="nav-link">Stream Apps</a></li>
+                <li><a href="structured-streaming.html" class="nav-link active">Structured Streaming</a></li>
+                <li><a href="kafka-integration.html" class="nav-link">Kafka Integration</a></li>
+                <li><a href="window-operations.html" class="nav-link">Window Operations</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <ul class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="pyspark-streaming.html">Home</a></li>
+            <li class="breadcrumb-item">Structured Streaming APIs</li>
+        </ul>
+    </div>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-table"></i>
+                    Structured Streaming APIs
+                </h1>
+                <p class="page-description">
+                    Learn about the modern approach to streaming with DataFrame APIs, output modes, and high-level abstractions for real-time data processing.
+                </p>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-star"></i> Structured Streaming APIs - The Modern Way</h2>
+
+                <div class="highlight-box">
+                    <p>Structured Streaming APIs provides high-level, easy-to-use APIs for processing real-time data streams.</p>
+                </div>
+
+                <h3><i class="fas fa-question-circle"></i> What's the difference from DStreams?</h3>
+
+                <div class="highlight-box example">
+                    <p><strong>Simple Analogy:</strong></p>
+                    <ul>
+                        <li><strong>DStreams</strong> = Like working with <strong>individual photos</strong> (RDDs) from a movie</li>
+                        <li><strong>Structured Streaming</strong> = Like working with a <strong>live video stream</strong> as a continuously growing table</li>
+                    </ul>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aspect</th>
+                                <th>DStreams</th>
+                                <th>Structured Streaming</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>API Level</strong></td>
+                                <td>Lower-level, RDD-based</td>
+                                <td>Higher-level, DataFrame-based</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Complexity</strong></td>
+                                <td>More complex</td>
+                                <td>Easier to use</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SQL Support</strong></td>
+                                <td>Limited</td>
+                                <td>Full SQL support</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Optimizations</strong></td>
+                                <td>Manual</td>
+                                <td>Automatic (Catalyst optimizer)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2><i class="fas fa-output"></i> Output Modes - How Results Are Written</h2>
+
+                <p>Before we dive into examples, let me explain the <strong>3 output modes</strong> because they're crucial!</p>
+
+                <!-- Output Modes Diagram -->
+                <div class="diagram-container">
+                    <div class="diagram-title">Output Modes Comparison</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0;">
+                        
+                        <div style="background: #e3f2fd; padding: 2rem; border-radius: 16px; border-left: 6px solid #2196f3;">
+                            <h4 style="color: #1976d2; text-align: center; margin-bottom: 1rem;">
+                                <i class="fas fa-plus-circle"></i> APPEND Mode
+                            </h4>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong>What Gets Written:</strong><br>Only NEW rows since last trigger
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong>When to Use:</strong><br>Simple transformations, no aggregations
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px;">
+                                <strong>Example:</strong><br>Filter operations, select operations
+                            </div>
+                        </div>
+
+                        <div style="background: #f3e5f5; padding: 2rem; border-radius: 16px; border-left: 6px solid #9c27b0;">
+                            <h4 style="color: #7b1fa2; text-align: center; margin-bottom: 1rem;">
+                                <i class="fas fa-table"></i> COMPLETE Mode
+                            </h4>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong>What Gets Written:</strong><br>Complete modified/updated Result table
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong>When to Use:</strong><br>Aggregations, small result tables
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px;">
+                                <strong>Example:</strong><br>GroupBy operations, count operations
+                            </div>
+                        </div>
+
+                        <div style="background: #e8f5e8; padding: 2rem; border-radius: 16px; border-left: 6px solid #4caf50;">
+                            <h4 style="color: #388e3c; text-align: center; margin-bottom: 1rem;">
+                                <i class="fas fa-sync-alt"></i> UPDATE Mode
+                            </h4>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong>What Gets Written:</strong><br>Only UPDATED rows since last trigger
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong>When to Use:</strong><br>Aggregations with updates
+                            </div>
+                            <div style="background: white; padding: 1rem; border-radius: 8px;">
+                                <strong>Example:</strong><br>Large result tables with frequent updates
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-lightbulb"></i> Output Modes Explained with Examples</h3>
+
+                <p>Let me explain with a simple word counting scenario:</p>
+
+                <h4><i class="fas fa-plus-circle"></i> APPEND Mode - "Only Show New Stuff"</h4>
+
+                <div class="highlight-box">
+                    <p><strong>Simple Rule:</strong> Only show <strong>NEW rows</strong> that were added since the last time.</p>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Example:</strong> Filtering website visits from USA</p>
+                    <div class="code-block">
+<pre># Simple filter - perfect for APPEND mode
+usa_visits = streaming_df.filter("Country == 'USA'")
+
+query = usa_visits.writeStream \
+    .outputMode("append") \  # Only show NEW rows
+    .format("console") \
+    .start()</pre>
+                    </div>
+
+                    <p><strong>Timeline:</strong></p>
+                    <div class="code-block">
+<pre>Batch 1 Output (APPEND mode shows):
++-------+--------+
+|Country|VisitorID|
++-------+--------+
+|    USA|       1|
+|    USA|       2|
++-------+--------+
+
+Batch 2 Output (APPEND mode shows ONLY NEW):
++-------+--------+
+|Country|VisitorID|
++-------+--------+
+|    USA|       3|
++-------+--------+</pre>
+                    </div>
+                </div>
+
+                <div class="highlight-box important">
+                    <p><strong>Key Point:</strong> APPEND never shows the same row twice!</p>
+                </div>
+
+                <h4><i class="fas fa-table"></i> COMPLETE Mode - "Show Everything Every Time"</h4>
+
+                <div class="highlight-box">
+                    <p><strong>Simple Rule:</strong> Show the <strong>ENTIRE result table</strong> every time, even if nothing changed.</p>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Example:</strong> Count total visitors by country</p>
+                    <div class="code-block">
+<pre># Aggregation - perfect for COMPLETE mode
+country_counts = streaming_df.groupBy("Country").count()
+
+query = country_counts.writeStream \
+    .outputMode("complete") \  # Show ALL rows every time
+    .format("console") \
+    .start()</pre>
+                    </div>
+
+                    <p><strong>Timeline:</strong></p>
+                    <div class="code-block">
+<pre>Batch 1 Output (COMPLETE mode shows ALL):
++-------+-----+
+|Country|count|
++-------+-----+
+|    USA|    2|
+|     UK|    1|
++-------+-----+
+
+Batch 2 Output (COMPLETE mode shows ALL again):
++-------+-----+
+|Country|count|
++-------+-----+
+|    USA|    3|  ← Updated count
+|     UK|    1|  ← Same as before
+|  India|    1|  ← New country
++-------+-----+</pre>
+                    </div>
+                </div>
+
+                <div class="highlight-box important">
+                    <p><strong>Key Point:</strong> COMPLETE shows the <strong>complete table</strong> every single time!</p>
+                </div>
+
+                <h4><i class="fas fa-sync-alt"></i> UPDATE Mode - "Show Only What Changed"</h4>
+
+                <div class="highlight-box">
+                    <p><strong>Simple Rule:</strong> Show only the <strong>rows that were updated</strong> since the last time.</p>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Example:</strong> Same counting example, but with UPDATE mode</p>
+                    <div class="code-block">
+<pre># Aggregation with UPDATE mode
+country_counts = streaming_df.groupBy("Country").count()
+
+query = country_counts.writeStream \
+    .outputMode("update") \  # Show only CHANGED rows
+    .format("console") \
+    .start()</pre>
+                    </div>
+
+                    <p><strong>Timeline:</strong></p>
+                    <div class="code-block">
+<pre>Batch 2 Output (UPDATE mode shows ONLY CHANGED):
++-------+-----+
+|Country|count|
++-------+-----+
+|    USA|    3|  ← Changed from 2 to 3
+|  India|    1|  ← New country
++-------+-----+
+# Note: UK is not shown because its count didn't change</pre>
+                    </div>
+                </div>
+
+                <div class="highlight-box important">
+                    <p><strong>Key Point:</strong> UPDATE shows only <strong>what actually changed</strong>!</p>
+                </div>
+
+                <h2><i class="fas fa-industry"></i> Business Scenario: Machine Failure Prediction</h2>
+
+                <p>Let's build a real streaming application for predicting machine failures!</p>
+
+                <div class="highlight-box">
+                    <p><strong>Sample Sensor Data:</strong></p>
+                    <div class="code-block">
+<pre>SensorID,MachineID,Temperature,Pressure,Speed,VibrationSignal
+S001,M001,25.5,100,1500,0
+S002,M001,28.2,105,1520,1
+S003,M002,32.1,98,1480,1</pre>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-cog"></i> Step 1: Create SparkSession</h3>
+
+                <div class="code-block">
+<pre>from pyspark.sql import SparkSession
+
+# Create a SparkSession
+spark = SparkSession.builder \
+    .appName("Streaming DataFrame Example") \
+    .getOrCreate()</pre>
+                </div>
+
+                <p><strong>What's different from DStreams?</strong></p>
+                <ul>
+                    <li><strong>DStreams:</strong> Used <span class="inline-code">SparkContext</span> + <span class="inline-code">StreamingContext</span></li>
+                    <li><strong>Structured Streaming:</strong> Uses <span class="inline-code">SparkSession</span> (simpler!)</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p><strong>SparkSession is like:</strong> Your <strong>all-in-one toolkit</strong> for Spark - combines all Spark functionality in one place, much easier to use than the old way!</p>
+                </div>
+
+                <h3><i class="fas fa-list"></i> Step 2: Define Schema</h3>
+
+                <div class="code-block">
+<pre>from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType, ShortType
+
+# Define the schema for the streaming data
+schema = StructType([
+    StructField("SensorID", StringType(), True),
+    StructField("MachineID", StringType(), True),
+    StructField("Temperature", DoubleType(), True),
+    StructField("Pressure", IntegerType(), True),
+    StructField("Speed", IntegerType(), True),
+    StructField("VibrationSignal", ShortType(), True)
+])</pre>
+                </div>
+
+                <p><strong>Why do we need a schema?</strong></p>
+                <ul>
+                    <li><strong>Streaming data</strong> needs structure</li>
+                    <li>Like having a <strong>template</strong> that says "this is what each record looks like"</li>
+                    <li><strong>Performance:</strong> Spark can optimize better when it knows the structure</li>
+                </ul>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-font"></i>
+                        </div>
+                        <h4>StringType()</h4>
+                        <p>Text data (like "M001")</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <h4>DoubleType()</h4>
+                        <p>Decimal numbers (like 25.5)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-hashtag"></i>
+                        </div>
+                        <h4>IntegerType()</h4>
+                        <p>Whole numbers (like 1500)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-compress"></i>
+                        </div>
+                        <h4>ShortType()</h4>
+                        <p>Small integers (like 0 or 1)</p>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-plug"></i> Step 3: Read from Streaming Source</h3>
+
+                <div class="code-block">
+<pre># Host and port for the socket stream
+host = "localhost"
+port = 9999
+
+# Read data from the socket as a streaming DataFrame
+streaming_df = spark.readStream \
+    .format("socket") \
+    .option("host", host) \
+    .option("port", port) \
+    .schema(schema) \
+    .load()</pre>
+                </div>
+
+                <p><strong>What's happening here?</strong></p>
+                <ul>
+                    <li><span class="inline-code">readStream</span> = Tell Spark "this is streaming data"</li>
+                    <li><span class="inline-code">format("socket")</span> = Data comes from a network socket</li>
+                    <li><span class="inline-code">option("host", host)</span> = Connect to localhost</li>
+                    <li><span class="inline-code">option("port", port)</span> = Use port 9999</li>
+                    <li><span class="inline-code">schema(schema)</span> = Use our predefined structure</li>
+                    <li><span class="inline-code">load()</span> = Start reading!</li>
+                </ul>
+
+                <div class="highlight-box important">
+                    <p><strong>Key Point:</strong> Unlike DStreams, this creates a <strong>DataFrame</strong>, not an RDD!</p>
+                </div>
+
+                <h3><i class="fas fa-cogs"></i> Step 4: Perform Transformations</h3>
+
+                <h4><i class="fas fa-filter"></i> Filter Transformation:</h4>
+                <div class="code-block">
+<pre># Example transformation: filter Machines where Vibration signal is 1
+filtered_df = streaming_df.filter(streaming_df["VibrationSignal"] == 1)</pre>
+                </div>
+
+                <p><strong>What this does:</strong></p>
+                <ul>
+                    <li>Keeps only records where <span class="inline-code">VibrationSignal</span> is 1</li>
+                    <li>These might indicate <strong>potential machine problems</strong>!</li>
+                </ul>
+
+                <h4><i class="fas fa-chart-bar"></i> Aggregation:</h4>
+                <div class="code-block">
+<pre># Example aggregation: count the number of records for each Machine
+count_df = streaming_df.groupBy("MachineID").count()</pre>
+                </div>
+
+                <p><strong>What this does:</strong></p>
+                <ul>
+                    <li>Groups records by machine</li>
+                    <li>Counts how many readings each machine has</li>
+                    <li>Useful for monitoring <strong>machine activity</strong></li>
+                </ul>
+
+                <h3><i class="fas fa-tv"></i> Step 5: Define Output and Start</h3>
+
+                <div class="code-block">
+<pre># Output to the console (for demonstration purposes)
+streaming_query = filtered_df.writeStream \
+    .outputMode("append") \
+    .format("console") \
+    .start()
+
+# Wait for the streaming query to terminate (use Ctrl+C to stop manually)
+streaming_query.awaitTermination()
+
+# Stop the streaming query
+streaming_query.stop()
+
+# Stop the SparkSession
+spark.stop()</pre>
+                </div>
+
+                <p><strong>Breaking it down:</strong></p>
+                <ul>
+                    <li><span class="inline-code">writeStream</span> = "I want to output results"</li>
+                    <li><span class="inline-code">outputMode("append")</span> = Only show new results</li>
+                    <li><span class="inline-code">format("console")</span> = Print to screen</li>
+                    <li><span class="inline-code">start()</span> = Begin processing!</li>
+                    <li><span class="inline-code">awaitTermination()</span> = Keep running until stopped</li>
+                </ul>
+
+                <h2><i class="fas fa-folder"></i> HDFS as Data Source - Real Production Example</h2>
+
+                <p>Now let's see a more realistic example using HDFS files:</p>
+
+                <div class="code-block">
+<pre>from pyspark.sql import SparkSession
+from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType, ShortType
+
+# Create a SparkSession
+spark = SparkSession.builder.appName("DataFrame-Queries-Demo").getOrCreate()
+
+# Define the directory where files will be streamed from
+input_dir = "hdfs://your-hdfs-path/sensor-data/"
+
+# Define schema for the dataset
+schema = StructType([
+    StructField("SensorID", StringType(), True),
+    StructField("MachineID", StringType(), True),
+    StructField("Temperature", DoubleType(), True),
+    StructField("Pressure", IntegerType(), True),
+    StructField("Speed", IntegerType(), True),
+    StructField("VibrationSignal", ShortType(), True)
+])
+
+# Read files from the streaming directory
+streaming_df = spark.readStream \
+    .schema(schema) \
+    .csv(input_dir)</pre>
+                </div>
+
+                <p><strong>What's different?</strong></p>
+                <ul>
+                    <li><span class="inline-code">.csv(input_dir)</span> instead of socket</li>
+                    <li>Monitors a <strong>directory</strong> for new CSV files</li>
+                    <li>Processes each new file automatically</li>
+                </ul>
+
+                <h2><i class="fas fa-search"></i> Query Examples - Real Business Logic</h2>
+
+                <h3><i class="fas fa-list"></i> Query 1: Select Specific Fields</h3>
+                <div class="code-block">
+<pre># Select only SensorID, MachineID, VibrationSignal fields
+df = streaming_df.select("SensorID", "MachineID", "VibrationSignal")
+
+query = df.writeStream \
+    .outputMode("append") \
+    .format("console") \
+    .start()
+
+query.awaitTermination()</pre>
+                </div>
+
+                <p><strong>Business Use Case:</strong></p>
+                <ul>
+                    <li><strong>Simplify data</strong> for downstream systems</li>
+                    <li>Only send <strong>relevant fields</strong> to reduce bandwidth</li>
+                </ul>
+
+                <div class="highlight-box example">
+                    <p><strong>Sample Output:</strong></p>
+                    <div class="code-block">
+<pre>+--------+---------+---------------+
+|SensorID|MachineID|VibrationSignal|
++--------+---------+---------------+
+|    S001|     M001|              0|
+|    S002|     M001|              1|
+|    S003|     M002|              1|
++--------+---------+---------------+</pre>
+                    </div>
+                </div>
+
+                <h3><i class="fas fa-thermometer-half"></i> Query 2: Temperature Alert System</h3>
+                <div class="code-block">
+<pre># Filter all records where temperature > 30
+df = streaming_df.filter("Temperature > 30")
+
+query = df.writeStream \
+    .outputMode("append") \
+    .format("console") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Business Use Case:</strong></p>
+                <ul>
+                    <li><strong>Overheating alerts</strong></li>
+                    <li>Immediate notification when machines run too hot</li>
+                    <li><strong>Prevent equipment damage</strong></li>
+                </ul>
+
+                <h3><i class="fas fa-chart-line"></i> Query 3: Average Temperature During Vibration</h3>
+                <div class="code-block">
+<pre># Find average temperature of each machine when machine is vibrating
+df = streaming_df \
+    .where("VibrationSignal = 1") \
+    .groupBy("MachineID") \
+    .agg({"Temperature": "avg"})
+
+query = df.writeStream \
+    .outputMode("complete") \  # Note: Complete mode for aggregations!
+    .format("console") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Business Use Case:</strong></p>
+                <ul>
+                    <li><strong>Correlation analysis:</strong> Do vibrating machines run hotter?</li>
+                    <li><strong>Predictive maintenance:</strong> Identify patterns before failure</li>
+                </ul>
+
+                <div class="highlight-box important">
+                    <p><strong>Why "complete" mode?</strong> Aggregations <strong>update over time</strong>, so we need to see <strong>all current results</strong>, not just new ones.</p>
+                </div>
+
+                <h3><i class="fas fa-exclamation-triangle"></i> Query 4: Identify Problem Machines</h3>
+                <div class="code-block">
+<pre># Find machines with vibration signal more than 5 times
+df = streaming_df \
+    .where("VibrationSignal = 1") \
+    .groupBy("MachineID") \
+    .count() \
+    .where("count > 5")
+
+query = df.writeStream \
+    .outputMode("complete") \
+    .format("console") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Business Use Case:</strong></p>
+                <ul>
+                    <li><strong>Early warning system</strong></li>
+                    <li>Machines vibrating frequently = <strong>high failure risk</strong></li>
+                    <li><strong>Schedule maintenance</strong> before breakdown</li>
+                </ul>
+
+                <h3><i class="fas fa-database"></i> Query 5: SQL on Streaming Data</h3>
+                <div class="code-block">
+<pre># Create a temporary view on the DataFrame
+streaming_df.createOrReplaceTempView("SensorData")
+
+# Write SQL query on the streaming data
+outputDF = spark.sql("""
+    SELECT MachineID, count(*) as vibration_count
+    FROM SensorData 
+    WHERE VibrationSignal = 1 
+    GROUP BY MachineID 
+    HAVING count(*) > 5
+""")
+
+query = outputDF.writeStream \
+    .outputMode("complete") \
+    .format("console") \
+    .start()</pre>
+                </div>
+
+                <p><strong>Business Use Case:</strong></p>
+                <ul>
+                    <li><strong>Familiar SQL syntax</strong> for business analysts</li>
+                    <li><strong>Complex queries</strong> easier to write and understand</li>
+                </ul>
+
+                <h2><i class="fas fa-handshake"></i> Stream Joins - Combining Multiple Data Sources</h2>
+
+                <p>This is where Structured Streaming really shines!</p>
+
+                <h3><i class="fas fa-chart-bar"></i> Business Scenario:</h3>
+                <ul>
+                    <li><strong>Stream:</strong> Real-time sensor data</li>
+                    <li><strong>Static:</strong> Machine metadata (type, age, etc.)</li>
+                    <li><strong>Goal:</strong> Find old machines that are failing</li>
+                </ul>
+
+                <div class="code-block">
+<pre>from pyspark.sql import SparkSession
+from pyspark.sql.types import StructType, StringType, ShortType, IntegerType, DoubleType
+
+spark = SparkSession.builder \
+    .appName("Sensor-Machinedata-Join") \
+    .getOrCreate()
+
+spark.sparkContext.setLogLevel("ERROR")  # Reduce log noise
+
+# Schema for streaming sensor data
+sensor_schema = StructType() \
+    .add("SensorID", StringType(), True) \
+    .add("MachineID", StringType(), True) \
+    .add("Temperature", DoubleType(), True) \
+    .add("Pressure", IntegerType(), True) \
+    .add("Speed", IntegerType(), True) \
+    .add("VibrationSignal", ShortType(), True)
+
+# Schema for static machine data
+machine_schema = StructType() \
+    .add("MachineID", StringType(), True) \
+    .add("MachineType", StringType(), True) \
+    .add("Age", IntegerType(), True)
+
+# Create streaming DataFrame
+input_directory = "hdfs://your-path/sensor-data/"
+streaming_df = spark.readStream \
+    .option("header", "True") \
+    .schema(sensor_schema) \
+    .csv(input_directory)
+
+# Create static DataFrame
+file_path = "hdfs://your-path/machine-metadata.csv"
+static_df = spark.read \
+    .schema(machine_schema) \
+    .csv(file_path)
+
+# Find machines with frequent vibrations
+agg_df = streaming_df \
+    .where("VibrationSignal = 1") \
+    .groupBy("MachineID") \
+    .count() \
+    .where("count > 3")
+
+# Join with machine data to find old problematic machines
+join_df = agg_df.join(static_df, 'MachineID').where('age > 5')
+
+# Display results
+query = join_df.writeStream \
+    .outputMode("complete") \
+    .format("console") \
+    .start()
+
+query.awaitTermination()</pre>
+                </div>
+
+                <p><strong>What's happening:</strong></p>
+                <ol>
+                    <li><strong>Filter</strong> for vibration alerts</li>
+                    <li><strong>Count</strong> vibrations per machine</li>
+                    <li><strong>Keep</strong> machines with >3 vibrations</li>
+                    <li><strong>Join</strong> with machine metadata</li>
+                    <li><strong>Filter</strong> for machines >5 years old</li>
+                </ol>
+
+                <div class="highlight-box example">
+                    <p><strong>Sample Output:</strong></p>
+                    <div class="code-block">
+<pre>+---------+-----+------------+---+
+|MachineID|count|MachineType|Age|
++---------+-----+------------+---+
+|     M001|    8|      Pump  |  7|
+|     M005|    6|    Compressor| 8|
++---------+-----+------------+---+</pre>
+                    </div>
+                    <p><strong>Business Insight:</strong> M001 and M005 are old machines with frequent problems - <strong>Schedule immediate maintenance!</strong></p>
+                </div>
+
+                <h2><i class="fas fa-graduation-cap"></i> Simple Summary for Beginners</h2>
+
+                <div class="highlight-box important">
+                    <p><strong>Structured Streaming is like:</strong></p>
+                    <ul>
+                        <li><strong>Excel with live data</strong> - familiar interface, real-time updates</li>
+                        <li><strong>SQL on streaming data</strong> - write queries like you know how</li>
+                        <li><strong>Smart automation</strong> - Spark handles the complex streaming logic</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <p><strong>Key Concepts:</strong></p>
+                    <ul>
+                        <li><strong>DataFrame:</strong> Like a table that keeps growing</li>
+                        <li><strong>Schema:</strong> The structure/template for your data</li>
+                        <li><strong>Output Modes:</strong> How results are written (complete/append/update)</li>
+                        <li><strong>Joins:</strong> Combine streaming and static data for richer insights</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box example">
+                    <p><strong>Business Benefits:</strong></p>
+                    <ul>
+                        <li><strong>Real-time insights</strong> for immediate action</li>
+                        <li><strong>Predictive maintenance</strong> to prevent failures</li>
+                        <li><strong>Cost savings</strong> through early problem detection</li>
+                        <li><strong>Simple SQL interface</strong> for business analysts</li>
+                    </ul>
+                </div>
+
+                <p><strong>The magic:</strong> You write simple DataFrame/SQL code, and Spark handles all the complex streaming, fault-tolerance, and optimization automatically!</p>
+
+                <div class="hero-buttons text-center mt-4">
+                    <a href="kafka-integration.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Next: Kafka Integration
+                    </a>
+                    <a href="stream-applications.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Previous: Stream Applications
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PySpark Streaming Guide</h4>
+                    <p>A comprehensive beginner's guide to learning PySpark Streaming with detailed explanations and practical examples.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Structured Streaming</h4>
+                    <ul>
+                        <li>DataFrame APIs</li>
+                        <li>Output Modes</li>
+                        <li>Schema Definition</li>
+                        <li>Stream Joins</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Output Modes</h4>
+                    <ul>
+                        <li>Append Mode</li>
+                        <li>Complete Mode</li>
+                        <li>Update Mode</li>
+                        <li>Use Cases</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PySpark Streaming Guide. Educational content for learning purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile navigation toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        }));
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>^</body>
+</html>
